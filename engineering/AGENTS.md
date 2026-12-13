@@ -1,10 +1,10 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-04-25 | Updated: 2026-04-25 -->
+<!-- Generated: 2026-04-25 | Updated: 2026-12-12 -->
 
-# coding
+# engineering
 
 ## Purpose
-Application-development skills — language, framework, and build-tooling guidance that Claude Code / opencode auto-loads when a project matches the skill's description. Each subdirectory contains exactly one `SKILL.md`. **This is the only directory walked by `scripts/validate-skills.sh` today** — every skill here is enforced by CI.
+Application-development skills — language, framework, build-tooling and performance-testing guidance that Claude Code / opencode auto-loads when a project matches the skill's description. Each subdirectory contains exactly one `SKILL.md`. Walked by `scripts/validate-skills.sh` (`DOMAIN_DIRS`) — every skill here is enforced by CI.
 
 ## Key Files
 None at this level — all content lives in subdirectories.
@@ -16,6 +16,7 @@ None at this level — all content lives in subdirectories.
 | `dockerfile-instructions/` | Dockerfile authoring — multi-stage, BuildKit, multi-arch, per-language templates (see `dockerfile-instructions/AGENTS.md`) |
 | `dotnet-hex-clean/` | .NET Clean Architecture (Ardalis template) — aggregates, FastEndpoints, EF Core (see `dotnet-hex-clean/AGENTS.md`) |
 | `golang-hex-clean/` | Go Hexagonal / Clean Architecture — aggregates, ports/adapters, idiomatic Go (see `golang-hex-clean/AGENTS.md`) |
+| `load-tests/` | Performance / load testing with Grafana k6 v2 executed on Kubernetes by the k6-operator — strategy, scripting, `TestRun`, results, CI; ships `tools/` (doctor, `k6_guard.py`, `k6-guard` MCP server, selftest) and 5 `k6-*` subagents (see `load-tests/AGENTS.md`) |
 
 ## For AI Agents
 
@@ -39,6 +40,7 @@ None at this level — all content lives in subdirectories.
 
 ### Internal
 - `../scripts/validate-skills.sh` — enforces the SKILL.md contract on every file in this tree.
-- `../README.md` — references each skill in the "Coding" table; rename → README update required.
+- `../.claude/agents/k6-*.md` — the 5 companion subagents of `load-tests/`.
+- `../README.md` — references each skill in the "Engineering" table; rename → README update required.
 
 <!-- MANUAL: -->

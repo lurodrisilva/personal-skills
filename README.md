@@ -1,7 +1,7 @@
 # personal-skills
 
 [![Validate Skills](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml)
-[![Skills](https://img.shields.io/badge/skills-43-blue)](#available-skills)
+[![Skills](https://img.shields.io/badge/skills-44-blue)](#available-skills)
 
 A collection of **Claude Code skills** -- comprehensive reference guides that Claude Code loads when working on projects matching specific technology patterns. Each skill encodes architectural rules, coding conventions, and framework-specific guidance for a technology stack.
 
@@ -16,14 +16,15 @@ A collection of **Claude Code skills** -- comprehensive reference guides that Cl
 | [kapso-whatsapp](ai/kapso-whatsapp/SKILL.md) | Kapso (kapso.ai) | WhatsApp integration for developers and AI agents — connect numbers (own, SIM, or customers'), send every message type, receive verified webhooks, automate conversations, and hand agents an operable WhatsApp surface. Ships 3 read-only probe/audit scripts under `tools/` and 5 companion subagents in `.claude/agents/` | Three APIs one key (WhatsApp Meta-mirror `api.kapso.ai/meta/whatsapp/v24.0` portable from Meta Cloud API, Platform + Workflows `platform/v1`, `X-API-Key` / Bearer), `@kapso/whatsapp-cloud-api` TS SDK (direct-Meta vs Kapso-proxy modes, `fields=kapso(...)`, `normalizeWebhook`), `@kapso/cli` (login/`KAPSO_API_KEY` headless, numbers/messages/templates/webhooks, `kapso pull/build/push` workflow repos), 24-hour window + template lifecycle (Meta review, sync, opt-outs), BSUID-safe payloads, webhooks (project vs per-number, kapso vs meta kinds, raw-body HMAC-SHA256 + timing-safe compare, 10s ack, 10/40/90s retries, 85% auto-pause, buffering batch envelope, per-conversation ordering), workflows (canvas + `@kapso/workflows` code, lock_version replacement sets, start/resume API + per-workflow burst limits) + Cloudflare-Worker functions (`handler(request, env)`), customer onboarding (setup links, meta_billing_mode, instant setup, Tech Provider), sandbox limits, Project MCP (`api.kapso.ai/mcp`, action-grouped tools, gated mutations) + Docs MCP + Chat SDK / OpenClaw / Hermes / n8n runtimes, Kapso Agent runs API + approvals |
 | [supermemory](ai/supermemory/SKILL.md) | Supermemory (supermemory.ai, MIT core) | Memory/context API for AI apps and agentic workflows — ingest, search, profiles, and memory lifecycle over a hosted API or an API-parity self-hosted single binary. Ships 3 read-only probe/audit scripts under `tools/` and 5 companion subagents in `.claude/agents/` | v3/v4 REST (`/v3/documents` + files/batch, `/v4/conversations`, `/v4/search` searchMode memories\|documents\|hybrid + rerank/rewriteQuery/aggregate, `/v3/search` SuperRAG, `/v4/memories` create/version/soft-forget/forget-matching, profiles static+dynamic+buckets, container-tags CRUD+merge, connectors OAuth sync, settings), `containerTag` hard isolation + metadata filters (AND/OR, typed conditions), `customId` dedupe + diff billing, dreaming instant\|dynamic, taskType memory\|superrag, TS/Python SDKs (`supermemory`), `@supermemory/tools` v2 (`withSupermemory` middleware + agentic tools for AI SDK/OpenAI/Mastra/Claude memory tool), Python agent-framework patterns (LangChain/LangGraph/CrewAI/Agno/OpenAI Agents) + `supermemory-agent-framework`, Memory MCP (`mcp.supermemory.ai/mcp`, OAuth, 7 tools) + Docs MCP + `claude-supermemory` plugin, scoped API keys (tag-restricted, expiring, rate-limited), self-hosted `npx supermemory local` (:6767, `./.supermemory`, local embeddings, BYO LLM, offline) |
 
-### Coding
+### Engineering
 
 | Skill | Language / Framework | Architecture | Key Technologies |
 |-------|---------------------|--------------|------------------|
-| [golang-hex-clean](coding/golang-hex-clean/SKILL.md) | Go | Hexagonal / Clean | GoFiber, go-redis, OpenTelemetry, DDD, CQRS |
-| [dotnet-hex-clean](coding/dotnet-hex-clean/SKILL.md) | .NET | Clean Architecture (Ardalis) | FastEndpoints, EF Core, Vogen, Mediator, DDD, CQRS |
-| [create-makefiles](coding/create-makefiles/SKILL.md) | Language-agnostic | Unified task-runner | GNU Make best practices, per-language templates (Go, Node, Python, .NET, C/C++) |
-| [dockerfile-instructions](coding/dockerfile-instructions/SKILL.md) | Language-agnostic | Container builds | BuildKit, multi-stage builds, size + build-time optimization, multi-arch (buildx, QEMU, TARGETPLATFORM), distroless, non-root |
+| [golang-hex-clean](engineering/golang-hex-clean/SKILL.md) | Go | Hexagonal / Clean | GoFiber, go-redis, OpenTelemetry, DDD, CQRS |
+| [dotnet-hex-clean](engineering/dotnet-hex-clean/SKILL.md) | .NET | Clean Architecture (Ardalis) | FastEndpoints, EF Core, Vogen, Mediator, DDD, CQRS |
+| [create-makefiles](engineering/create-makefiles/SKILL.md) | Language-agnostic | Unified task-runner | GNU Make best practices, per-language templates (Go, Node, Python, .NET, C/C++) |
+| [dockerfile-instructions](engineering/dockerfile-instructions/SKILL.md) | Language-agnostic | Container builds | BuildKit, multi-stage builds, size + build-time optimization, multi-arch (buildx, QEMU, TARGETPLATFORM), distroless, non-root |
+| [load-tests](engineering/load-tests/SKILL.md) | JavaScript / TypeScript (Grafana k6 v2) | Distributed load testing on Kubernetes via the k6-operator. Ships `tools/` (operator doctor, stdlib `k6_guard.py`, read-only `k6-guard` MCP server, selftest) + 5 companion subagents in `.claude/agents/` | k6 executors (open/closed model), thresholds, scenarios, `handleSummary`, k6 Studio, xk6 extensions, k6-operator `TestRun` / `PrivateLoadZone`, Helm, OpenTelemetry / Prometheus RW outputs, Grafana dashboards, `mcp-k6`, `mcp-grafana`, Context7, setup-k6-action / run-k6-action |
 
 ### Platform Engineering
 
@@ -103,7 +104,7 @@ Each skill provides:
 ai/                   # AI-tooling skills (e.g. graphify knowledge-graph builder)
   <skill-name>/
     SKILL.md          # Skill definition (YAML frontmatter + markdown content)
-coding/               # application-development skills
+engineering/          # application-development skills
   <skill-name>/
     SKILL.md
 platform-engineering/ # infrastructure / DevOps / CI-CD / supply-chain skills
@@ -138,7 +139,7 @@ Some skills ship companion **subagents** under `.claude/agents/` — focused Cla
 
 Skills are organized by domain:
 
-- `coding/` -- application-development skills (language, framework, or build-tooling guidance)
+- `engineering/` -- application-development skills (language, framework, or build-tooling guidance)
 - `platform-engineering/` -- infrastructure / DevOps / CI-CD / supply-chain skills
 - `operations/` -- Day-2 / SRE skills for **running** systems (e.g. `kubernetes-operations`)
 - `security/` -- security / hardening / threat-model skills (e.g. `kubernetes-security`, `1password`; may ship read-only audit scripts or an MCP server under `tools/`)
@@ -178,7 +179,7 @@ Markdown content with architecture rules, patterns, and code examples.
 ## Adding a New Skill
 
 1. Pick the right domain directory:
-   - `coding/` for application-development skills (language, framework, build tooling)
+   - `engineering/` for application-development skills (language, framework, build tooling)
    - `platform-engineering/` for infrastructure, DevOps, CI/CD, or supply-chain skills
    - `operations/` for Day-2 / SRE skills that **operate** running systems
    - `security/` for security / hardening / threat-model skills
@@ -198,7 +199,7 @@ Markdown content with architecture rules, patterns, and code examples.
 
 ### Validation Checks
 
-The CI pipeline runs on every push to `master` and every pull request, validating every `SKILL.md` under `coding/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, and `file-exchange/`:
+The CI pipeline runs on every push to `master` and every pull request, validating every `SKILL.md` under `engineering/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, and `file-exchange/`:
 
 - Every directory under each domain must contain a `SKILL.md` (or, as a learner-friendly exception, one or more `*-expertise.md` / `*-workflow.md` notes)
 - Frontmatter must be valid YAML with all required fields (`name`, `description`, `license`, `compatibility`, `metadata`)

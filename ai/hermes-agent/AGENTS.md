@@ -25,7 +25,7 @@ Skill that guides installing, configuring, operating, automating, integrating, a
 - The skill documents Hermes's OWN skills format (`metadata.hermes` namespace) — do not confuse it with this repo's SKILL.md contract when editing.
 
 ### Testing Requirements
-- **`scripts/validate-skills.sh` does NOT walk this directory** (its `DOMAIN_DIRS` covers `coding/`, `platform-engineering/`, `operations/`, `security/`, and `networking/`, not `ai/`) — only the README badge count includes it. After editing, manually verify:
+- **`scripts/validate-skills.sh` does NOT walk this directory** (its `DOMAIN_DIRS` covers `engineering/`, `platform-engineering/`, `operations/`, `security/`, and `networking/`, not `ai/`) — only the README badge count includes it. After editing, manually verify:
   1. YAML frontmatter parses (`yq`) and contains `name`, `description`, `license`, `compatibility`, non-empty `metadata` map.
   2. Markdown body after the closing `---` is non-empty.
   3. Fenced code-block markers are even in count.
