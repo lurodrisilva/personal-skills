@@ -1,11 +1,11 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-12-12 | Updated: 2026-12-12 -->
+<!-- Generated: 2026-12-12 | Updated: 2026-12-12 | DEEPINIT: 2026-12-12 -->
 
 # load-tests
 
 ## Purpose
 
-Skill for **performance and load testing with Grafana k6**, with the **k6-operator on Kubernetes** as the deployment and execution model. It covers the full loop: test strategy and workload modelling (test types, SLO → thresholds, open vs closed model, executor choice), script authoring (JS/TS, checks, tags, `SharedArray`, `k6/secrets`, browser, k6 Studio, xk6 extensions), distributed execution (Helm install, `TestRun` / `PrivateLoadZone`, script delivery via ConfigMap / `k6 archive` / PVC, parallelism, pinned runner images, NetworkPolicy :6565, Istio), observability and results analysis (OpenTelemetry, Prometheus remote write, dashboards 19665 / 18030, `handleSummary`, baseline comparison, bottleneck triage), and CI/CD and scheduling (setup-k6 / run-k6 actions, GitLab, the operator-in-CI stage-wait + exit-code gate, `batch/v1` CronJobs). Versions pinned: k6 2.4.0, k6-operator 1.8.0, Helm chart 4.8.0, k6 Studio 2.1.3. Neighbours: `operations/observability-stack` (Prometheus / Grafana), `operations/kubernetes-operations` (cluster Day-2), `platform-engineering/github-actions`, `platform-engineering/helm-chart-packages`, `platform-engineering/kafka-load-test` (Kafka via xk6-kafka).
+Skill for **performance and load testing with Grafana k6**, with the **k6-operator on Kubernetes** as the deployment and execution model. It covers the full loop: test strategy and workload modelling (test types, SLO → thresholds, open vs closed model, executor choice), script authoring (JS/TS, checks, tags, `SharedArray`, `k6/secrets`, browser, k6 Studio, xk6 extensions), distributed execution (Helm install, `TestRun` / `PrivateLoadZone`, script delivery via ConfigMap / `k6 archive` / PVC, parallelism, pinned runner images, NetworkPolicy :6565, Istio), observability and results analysis (OpenTelemetry, Prometheus remote write, dashboards 19665 / 18030, `handleSummary`, baseline comparison, bottleneck triage), and CI/CD and scheduling (the operator-in-CI stage-wait + exit-code gate as the default for every load tier, GitLab, `batch/v1` CronJobs; setup-k6 / run-k6 actions and local `k6 run` only for script checks and authoring). Versions pinned: k6 2.4.0, k6-operator 1.8.0, Helm chart 4.8.0, k6 Studio 2.1.3. Neighbours: `operations/observability-stack` (Prometheus / Grafana), `operations/kubernetes-operations` (cluster Day-2), `platform-engineering/github-actions`, `platform-engineering/helm-chart-packages`, `platform-engineering/kafka-load-test` (Kafka via xk6-kafka).
 
 ## Key Files
 
