@@ -47,7 +47,7 @@ metadata:
 
 A load test sends real traffic to a real system. This skill turns that into a repeatable engineering loop: **model the workload → write the script → run it distributed on Kubernetes with the k6-operator → read the results against SLOs → gate CI on them**. Each phase has an owner agent, verbatim commands and a guard tool. Every flag, field, version and URL here comes from the official docs, the k6 / k6-operator source code or release notes listed in [References](#references). Where the docs and the code disagree, the code wins, and the conflict is called out.
 
-Neighbours: Prometheus / Grafana stack operations → `operations/observability-stack`; generic cluster Day-2 → `operations/kubernetes-operations`; workflow authoring → `platform-engineering/github-actions`; chart packaging → `platform-engineering/helm-chart-packages`; Kafka producer/consumer load with xk6-kafka → `platform-engineering/kafka-load-test`.
+Neighbours: Prometheus / Grafana stack operations → `operations/observability-stack`; generic cluster Day-2 → `operations/kubernetes-operations`; workflow authoring → `platform-engineering/github-actions`; chart packaging → `platform-engineering/helm-chart-packages`; Kafka producer/consumer load with xk6-kafka → `platform-engineering/kafka-load-test`; K3s cluster install and operations (installs k6-operator via the k3s Helm controller) → `platform-engineering/k3s`.
 
 ---
 

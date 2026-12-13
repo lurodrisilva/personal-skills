@@ -1,0 +1,31 @@
+# Allow the k6-operator controller to reach k6 runner pods on TCP 6565 (the k6 REST API it uses to
+# start and stop a test). Since k6-operator v1.8.0 the controller in k6-operator-system makes that call;
+# a starter pod in the test namespace makes it with `.spec.starter` or on older versions.
+#
+# k3s ships an embedded NetworkPolicy controller (kube-router library) that is ENABLED unless servers
+# run with --disable-network-policy. It enforces any NetworkPolicy you create, but k3s is NOT
+# default-deny: with no policies, all traffic is allowed. If you apply a default-deny policy to the
+# test namespace, you must also apply this rule, or TestRuns hang at stage `created`.
+#
+# Runners also need EGRESS to the target, to DNS (k8s-app: kube-dns, port 53 TCP/UDP) and to the
+# metrics backend if egress is restricted.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-k6-operator-to-runners
+  namespace: <REPLACE_ME_TEST_NAMESPACE>   # namespace where the TestRun is created, e.g. qa-load
+spec:
+  podSelector:
+    matchLabels:
+      app: k6                              # label the operator puts on runner pods
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: k6-operator-system   # the controller's namespace
+        - podSelector: {}                  # same-namespace starter / stopper pods
+      ports:
+        - protocol: TCP
+          port: 6565

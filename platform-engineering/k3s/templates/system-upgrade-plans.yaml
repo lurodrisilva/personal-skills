@@ -1,0 +1,55 @@
+# system-upgrade-controller Plans: upgrade servers first (one at a time), then agents.
+# Structure follows https://docs.k3s.io/upgrades/automated. Install the controller first:
+#   kubectl apply -f https://github.com/rancher/system-upgrade-controller/releases/latest/download/crd.yaml \
+#     -f https://github.com/rancher/system-upgrade-controller/releases/latest/download/system-upgrade-controller.yaml
+# Render the same pair with: python3 platform-engineering/k3s/tools/k3s_guard.py render-upgrade-plans --version v1.37.3+k3s1
+#
+# Pinned with `version:` instead of `channel:` (set one, not both). Do not skip minor versions: the
+# Kubernetes version skew policy applies and the controller does not protect you. k3s-upgrade refuses
+# downgrades. Take an etcd snapshot (k3s etcd-snapshot save) before applying.
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: server-plan
+  namespace: system-upgrade            # same namespace as the controller
+spec:
+  concurrency: 1                       # one server at a time
+  cordon: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: In
+        values:
+          - "true"
+  serviceAccountName: system-upgrade
+  upgrade:
+    image: rancher/k3s-upgrade
+  version: v1.37.3+k3s1
+  # Optional maintenance window (jobs are not created outside it):
+  # window:
+  #   days: [monday, tuesday, wednesday, thursday, friday]
+  #   startTime: "19:00"
+  #   endTime: "21:00"
+  #   timeZone: UTC
+---
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: agent-plan
+  namespace: system-upgrade
+spec:
+  concurrency: 1
+  cordon: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist
+  prepare:                             # waits until server-plan has finished (logic in the k3s-upgrade image)
+    args:
+      - prepare
+      - server-plan
+    image: rancher/k3s-upgrade
+  serviceAccountName: system-upgrade
+  upgrade:
+    image: rancher/k3s-upgrade
+  version: v1.37.3+k3s1

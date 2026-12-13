@@ -1,0 +1,44 @@
+# /etc/rancher/k3s/config.yaml — ADDITIONAL server (2nd, 3rd, ...) joining an embedded-etcd cluster.
+# Use an odd total number of servers (3, 5). Lint and compare against the first server:
+#   python3 platform-engineering/k3s/tools/k3s_guard.py lint-config platform-engineering/k3s/templates/config-server-join.yaml
+#   python3 platform-engineering/k3s/tools/k3s_guard.py diff-server-flags \
+#     platform-engineering/k3s/templates/config-server-init.yaml platform-engineering/k3s/templates/config-server-join.yaml
+
+# Fixed registration address (LB / VIP / DNS name) or the first server's address.
+server: https://<REPLACE_ME_FIXED_REGISTRATION_ADDRESS>:6443
+
+# Same server token as the first server (secure K10... format recommended).
+# Root-only (0600) file holding the token; inline `token: <REPLACE_ME>` also works but keeps the secret in this file.
+token-file: /etc/rancher/k3s/token
+
+tls-san:
+  - <REPLACE_ME_FIXED_REGISTRATION_ADDRESS>
+
+
+# ---- MUST MATCH the first server exactly ----
+# A mismatch fails with: "failed to validate server configuration: critical configuration value mismatch."
+# docs.k3s.io/cli/server list: agent-token, cluster-cidr, cluster-dns, cluster-domain,
+#   disable-cloud-controller, disable-helm-controller, disable-network-policy, disable=servicelb,
+#   egress-selector-mode, embedded-registry, flannel-backend, flannel-external-ip, flannel-ipv6-masq,
+#   secrets-encryption, secrets-encryption-provider, service-cidr.
+# docs.k3s.io/datastore/ha-embedded is stricter: also disable-kube-proxy and every component
+#   passed to --disable must match on all servers. Follow the stricter rule.
+# docs.k3s.io/datastore/ha-embedded says "any --disable" must match; keep the whole disable list identical to be safe.
+cluster-cidr: 10.42.0.0/16
+service-cidr: 10.43.0.0/16
+cluster-dns: 10.43.0.10
+cluster-domain: cluster.local
+flannel-backend: vxlan
+secrets-encryption: true
+# disable:
+#   - traefik
+#   - servicelb
+# disable-network-policy: true
+
+# Dedicated control plane only: enable when agents exist to run workloads, otherwise nothing
+# but critical add-ons can schedule anywhere.
+# node-taint:
+#   - CriticalAddonsOnly=true:NoExecute
+
+etcd-snapshot-schedule-cron: "0 */12 * * *"
+etcd-snapshot-retention: 5

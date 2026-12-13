@@ -1,0 +1,71 @@
+# Smoke TestRun for k6-operator on k3s: 2 runner pods, tiny load, runners kept OFF server nodes.
+# Applying this generates real traffic against BASE_URL: get explicit human approval for the target,
+# load, duration and time window first. Scripting, thresholds and results belong to the
+# engineering/load-tests skill (agents k6-script-author, k6-operator-engineer, k6-results-analyst).
+#
+# Validate without running:  kubectl apply --dry-run=server -f k6-testrun-smoke.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k6-smoke-script
+  namespace: <REPLACE_ME_TEST_NAMESPACE>
+data:
+  smoke.js: |
+    import http from 'k6/http';
+    import { check, sleep } from 'k6';
+
+    // Smoke profile: a few VUs, short duration. Thresholds make the run fail (exit 99) on SLO breach.
+    export const options = {
+      vus: 2,
+      duration: '1m',
+      thresholds: {
+        http_req_failed: ['rate<0.01'],
+        http_req_duration: ['p(95)<500'],
+      },
+    };
+
+    export default function () {
+      const res = http.get(`${__ENV.BASE_URL}/`, { tags: { name: 'GET /' } });
+      check(res, { 'status is 200': (r) => r.status === 200 });
+      sleep(1);
+    }
+---
+apiVersion: k6.io/v1alpha1
+kind: TestRun
+metadata:
+  name: k6-smoke                       # unique per namespace; delete before re-applying the same name
+  namespace: <REPLACE_ME_TEST_NAMESPACE>
+spec:
+  parallelism: 2                       # number of runner pods; the VUs above are SPLIT across them
+  script:
+    configMap:
+      name: k6-smoke-script
+      file: smoke.js
+  # Do NOT set `separate: true` here: it overwrites runner.affinity and would drop the
+  # control-plane avoidance below.
+  cleanup: post                        # deletes resources after the run. Fine for an interactive smoke run;
+                                       # remove it in CI, where pods must survive to read exit codes and logs.
+  runner:
+    image: grafana/k6:2.4.0            # always pin; never rely on the operator's default image
+    env:
+      - name: BASE_URL
+        value: <REPLACE_ME_TARGET_URL>   # e.g. http://my-svc.my-namespace.svc.cluster.local
+    resources:
+      requests: { cpu: 500m, memory: 512Mi }
+      limits: { cpu: "1", memory: 1Gi }
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                # keep load generators off k3s servers (same selector the docs' agent upgrade Plan uses)
+                - key: node-role.kubernetes.io/control-plane
+                  operator: DoesNotExist
+    # Optional: pin to dedicated load-generator agents labelled via config-agent.yaml.
+    # nodeSelector:
+    #   workload: load-generators
+    # tolerations:
+    #   - key: workload
+    #     operator: Equal
+    #     value: load-generators
+    #     effect: NoSchedule
