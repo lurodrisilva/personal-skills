@@ -61,24 +61,56 @@ _NAME_TAG = re.compile(r"""\bname\s*:""")
 
 def _strip_comments(src: str) -> str:
     src = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
-    return re.sub(r"(?m)^\s*//.*$", "", src)
+    out, i, quote = [], 0, None
+    while i < len(src):
+        c = src[i]
+        if quote:
+            out.append(c)
+            if c == "\\" and i + 1 < len(src):
+                out.append(src[i + 1]); i += 2; continue
+            if c == quote:
+                quote = None
+        elif c in "'\"`":
+            quote = c; out.append(c)
+        elif c == "/" and src[i + 1:i + 2] == "/":
+            while i < len(src) and src[i] != "\n":
+                i += 1
+            continue
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+_DEFAULT_FN = re.compile(
+    r"export\s+default\s+(?:async\s+)?(?:function\b[^{]*|\([^)]*\)\s*=>\s*|[A-Za-z_$][\w$]*\s*=>\s*)\{")
+# Any function body (declaration, expression or block arrow). Code inside one is NOT init context.
+_ANY_FN = re.compile(r"(?:\bfunction\b[^{;]*|=>\s*)\{")
+
+
+def _brace_span(src: str, open_idx: int) -> int:
+    depth, i = 0, open_idx
+    while i < len(src):
+        if src[i] == "{":
+            depth += 1
+        elif src[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return len(src)
 
 
 def _default_fn_span(src: str) -> tuple[int, int] | None:
-    m = re.search(r"export\s+default\s+(?:async\s+)?function\b[^{]*\{", src)
+    m = _DEFAULT_FN.search(src)
     if not m:
         return None
-    depth, i = 0, m.end() - 1
-    while i < len(src):
-        c = src[i]
-        if c == "{":
-            depth += 1
-        elif c == "}":
-            depth -= 1
-            if depth == 0:
-                return m.start(), i
-        i += 1
-    return m.start(), len(src)
+    return m.start(), _brace_span(src, m.end() - 1)
+
+
+def _function_spans(src: str) -> list[tuple[int, int]]:
+    return [(m.start(), _brace_span(src, m.end() - 1)) for m in _ANY_FN.finditer(src)]
+
 
 
 def lint_script(path: Path) -> dict:
@@ -105,15 +137,19 @@ def lint_script(path: Path) -> dict:
             "No `thresholds` — the test cannot fail, so it is a demo, not a gate. Encode the SLOs "
             "(e.g. http_req_failed: ['rate<0.01'], http_req_duration: ['p(95)<500']).")
 
+    for m in re.finditer(r"\bopen\s*\(", src):
+        if any(a <= m.start() <= b for a, b in _function_spans(src)):
+            add("open-outside-init", "error",
+                "open() inside a function (default, setup, teardown or a scenario exec) — open() only "
+                "works in the init context; load data at top level (SharedArray).",
+                src[: m.start()].count("\n") + 1)
+
     span = _default_fn_span(src)
+    executors = re.findall(r"""executor\s*:\s*['"]([a-z-]+)['"]""", src)
+    # Closed model = VU-driven executors (or none declared, i.e. the default shared-iterations-like run).
+    closed_model = not executors or any("arrival-rate" not in e for e in executors)
     if span:
         body = src[span[0]:span[1]]
-        if re.search(r"\bopen\s*\(", body):
-            ln = src[: span[0]].count("\n") + 1
-            add("open-outside-init", "error",
-                "open() inside the default function — open() only works in the init context; load data "
-                "at top level (SharedArray).", ln)
-        closed_model = not re.search(r"arrival-rate", src)
         if closed_model and not re.search(r"\bsleep\s*\(", body) and "k6/browser" not in src:
             add("no-think-time", "warn",
                 "Closed-model iteration without sleep() — each VU hammers in a tight loop; add think time "
@@ -308,13 +344,19 @@ def testrun_status(name: str, namespace: str = "default", context: str | None = 
     stage = (tr.get("status") or {}).get("stage", "")
     try:
         pods = _kubectl(["get", "pods", "-n", namespace, "-l", f"k6_cr={name}"], context).get("items", [])
-    except (RuntimeError, ValueError, subprocess.TimeoutExpired):
-        pods = []
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+        return {"testrun": name, "namespace": namespace, "stage": stage, "verdict": "unavailable",
+                "exit": 2, "error": f"could not list pods -l k6_cr={name}: {exc}"}
     pod_rows = []
     for p in pods:
+        pname = p["metadata"]["name"]
+        # initializer / starter pods share the k6_cr label; only runner pods (<name>-<i>-xxxxx) carry
+        # the k6 run exit code that encodes the threshold result.
+        role = ("initializer" if pname.startswith(f"{name}-initializer")
+                else "starter" if pname.startswith(f"{name}-starter") else "runner")
         for cs in (p.get("status") or {}).get("containerStatuses") or []:
             term = (cs.get("state") or {}).get("terminated")
-            pod_rows.append({"pod": p["metadata"]["name"], "container": cs.get("name"),
+            pod_rows.append({"pod": pname, "role": role, "container": cs.get("name"),
                              "phase": (p.get("status") or {}).get("phase"),
                              "exitCode": term.get("exitCode") if term else None,
                              "reason": term.get("reason") if term else None})
@@ -325,7 +367,7 @@ def testrun_status(name: str, namespace: str = "default", context: str | None = 
         verdict, code = "running", 3
     elif nonzero:
         verdict, code = "fail", 1
-    elif not pod_rows:
+    elif not any(r["role"] == "runner" and r["exitCode"] is not None for r in pod_rows):
         verdict, code = "indeterminate", 5
     else:
         verdict, code = "pass", 0

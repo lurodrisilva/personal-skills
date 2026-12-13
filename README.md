@@ -23,8 +23,8 @@ A collection of **Claude Code skills** -- comprehensive reference guides that Cl
 | [golang-hex-clean](engineering/golang-hex-clean/SKILL.md) | Go | Hexagonal / Clean | GoFiber, go-redis, OpenTelemetry, DDD, CQRS |
 | [dotnet-hex-clean](engineering/dotnet-hex-clean/SKILL.md) | .NET | Clean Architecture (Ardalis) | FastEndpoints, EF Core, Vogen, Mediator, DDD, CQRS |
 | [create-makefiles](engineering/create-makefiles/SKILL.md) | Language-agnostic | Unified task-runner | GNU Make best practices, per-language templates (Go, Node, Python, .NET, C/C++) |
-| [load-tests](engineering/load-tests/SKILL.md) | JavaScript / TypeScript (Grafana k6 v2) | Distributed load testing on Kubernetes via the k6-operator. Ships `tools/` (operator doctor, stdlib `k6_guard.py`, read-only `k6-guard` MCP server, selftest) + 5 companion subagents in `.claude/agents/` | k6 executors (open/closed model), thresholds, scenarios, `handleSummary`, k6 Studio, xk6 extensions, k6-operator `TestRun` / `PrivateLoadZone`, Helm, OpenTelemetry / Prometheus RW outputs, Grafana dashboards, `mcp-k6`, `mcp-grafana`, Context7, setup-k6-action / run-k6-action |
 | [dockerfile-instructions](engineering/dockerfile-instructions/SKILL.md) | Language-agnostic | Container builds | BuildKit, multi-stage builds, size + build-time optimization, multi-arch (buildx, QEMU, TARGETPLATFORM), distroless, non-root |
+| [load-tests](engineering/load-tests/SKILL.md) | JavaScript / TypeScript (Grafana k6 v2) | Distributed load testing on Kubernetes via the k6-operator. Ships `tools/` (operator doctor, stdlib `k6_guard.py`, read-only `k6-guard` MCP server, selftest) + 5 companion subagents in `.claude/agents/` | k6 executors (open/closed model), thresholds, scenarios, `handleSummary`, k6 Studio, xk6 extensions, k6-operator `TestRun` / `PrivateLoadZone`, Helm, OpenTelemetry / Prometheus RW outputs, Grafana dashboards, `mcp-k6`, `mcp-grafana`, Context7, setup-k6-action / run-k6-action |
 
 ### Platform Engineering
 
@@ -104,7 +104,7 @@ Each skill provides:
 ai/                   # AI-tooling skills (e.g. graphify knowledge-graph builder)
   <skill-name>/
     SKILL.md          # Skill definition (YAML frontmatter + markdown content)
-engineering/              # application-development skills
+engineering/          # application-development skills
   <skill-name>/
     SKILL.md
 platform-engineering/ # infrastructure / DevOps / CI-CD / supply-chain skills

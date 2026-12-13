@@ -612,14 +612,17 @@ Useful debug flags: `--http-debug` / `--http-debug=full` (with `--http-debug-red
 
 Owner: **`k6-operator-engineer`**. Output: an installed, verified operator and a pinned, reviewed `TestRun` manifest. Applying it is gated by Core Principle 1.
 
-### C.1 When the operator fits
+### C.1 The operator is the execution model
 
-| Fit | Case |
+Every load-generating run in this skill — smoke, average, stress, spike, soak, breakpoint, scheduled or CI-gated — is a `TestRun` executed by the k6-operator in the cluster. Local `k6 run` exists only for authoring and debugging the script (Phase B), never as the evidence for an SLO verdict.
+
+| Case | How to run it |
 |---|---|
-| Good | Targets reachable only through cluster DNS; nightly staging regressions; runs where k8s events and logs are part of the evidence; load above one machine (~30–40k VUs / ~300k RPS per instance) |
-| Conditional | Browser-heavy tests (each runner starts its own Chromium) |
-| Weak | Multi-region public load — the operator coordinates one cluster only (multi-cluster is issue #240) |
-| Unnecessary | Quick post-deploy smoke tests — a plain `k6 run` is enough |
+| Targets reachable through cluster DNS; nightly staging regressions; runs where k8s events and logs are evidence | `TestRun`, `parallelism` sized per §C.7 |
+| Load above one machine (~30–40k VUs / ~300k RPS per instance) | `TestRun` with `parallelism > 1` |
+| Post-deploy smoke | `TestRun` with `parallelism: 1` and a 1–2 VU smoke profile (§A.1) |
+| Browser-heavy tests | `TestRun` with a browser runner image and more memory per runner — each runner starts its own Chromium |
+| Multi-region load | One `TestRun` per regional cluster, started together; aggregate by `testrun_name` / `instance_id` in the backend (the operator coordinates one cluster — multi-cluster is issue #240). `PrivateLoadZone` (§C.12) is only for teams already on Grafana Cloud k6 |
 
 Migration path: make the script deterministic locally → run it as a TestRun with `parallelism: 1` and compare with the local run (this catches DNS, env, egress and image problems) → only then raise `parallelism`.
 
@@ -817,7 +820,7 @@ spec:
 
 - `parallelism: N` creates N runners, each with an equal **execution segment** (`0:1/4`, `1/4:2/4`, `2/4:3/4`, `3/4:1` for N=4). **It splits the load; it does not multiply it.** `vus: 200` with `parallelism: 4` → 4 × 50 VUs. `constant-arrival-rate` 120 it/s stays 120 it/s in total. Env-driven VUs (`TEST_VUS=42`, 2 runners) → 42 in total.
 - Raise `parallelism` when one runner cannot generate the load (CPU-bound runner, `dropped_iterations` at the start, NIC saturation), not to "add load".
-- Thresholds are evaluated **per runner** (per execution segment); each runner exits 99 on its own. Gate on all runner exit codes (§E.3) and aggregate metrics across `instance_id` in the backend.
+- Thresholds are evaluated **per runner** (per execution segment); each runner exits 99 on its own. Gate on all runner exit codes (§E.2) and aggregate metrics across `instance_id` in the backend.
 - Starting points: runner requests `500m`/`512Mi`, limits `1`/`1Gi` (each VU uses roughly 1–5 MB); browser runners about 4 CPU / 8G each. The initializer inherits runner resources unless `.spec.initializer` is set.
 - Keep runner CPU ≤ 80 % and memory ≤ 90 %: `kubectl -n qa-load top pods -l k6_cr=<name>`.
 - `separate: true` spreads runners across nodes ("a hint, not a capacity guarantee") — confirm with `kubectl get pods -l k6_cr=<name> -o wide`.
@@ -1193,42 +1196,9 @@ Owner: **`k6-pipeline-integrator`**. Output: a pipeline whose job fails when the
 
 Let the k6 exit code fail the step; a wrapper that ends with `echo` hides it.
 
-### E.2 GitHub Actions (k6 on the runner)
+### E.2 The operator-in-CI pattern (default)
 
-`grafana/setup-k6-action@v1` installs k6 (`k6-version`, default latest; `browser: true` adds Chrome). `grafana/run-k6-action@v1` runs scripts (it does not install k6). Inputs: `path` (required; globs, one per line), `cloud-run-locally` (`true`), `parallel` (`false`), `fail-fast` (`false`), `flags`, `inspect-flags`, `cloud-comment-on-pr` (`true`), `only-verify-scripts` (`false`), `debug`, `disable-analytics`. Output: `testRunIds`.
-
-```yaml
-name: performance-test
-on:
-  workflow_dispatch:
-  pull_request:
-    branches: [main]
-jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    environment: staging-load          # protected environment = human approval for load
-    steps:
-      - uses: actions/checkout@v4
-      - uses: grafana/setup-k6-action@v1
-        with:
-          k6-version: '2.4.0'
-      - uses: grafana/run-k6-action@v1
-        with:
-          path: |
-            ./tests/smoke-*.js
-          flags: --env BASE_URL=https://staging.example.com
-          parallel: true
-          fail-fast: false
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: k6-summary
-          path: summary.json
-```
-
-For Grafana Cloud add `K6_CLOUD_TOKEN`, `K6_CLOUD_PROJECT_ID` and `K6_CLOUD_STACK_ID` (required by k6 v2 for any cloud command) as secrets in `env:`. Do not copy the README's `--compatibility-mode experimental_enhanced` (removed). For workflow mechanics hand off to `platform-engineering/github-actions`.
-
-### E.3 The operator-in-CI pattern
+This is the default CI path: the gate test runs as a `TestRun` in the cluster, the same way it runs everywhere else.
 
 apply → wait on **stage** → gate on **runner exit codes** → collect logs → delete. Never `kubectl wait --for=condition=TestRunFinished` (that condition does not exist; the wait hangs to its timeout). Never use `cleanup: post` in CI (pods vanish before you can read exit codes and logs).
 
@@ -1290,25 +1260,76 @@ GitHub Actions job using it:
 
 The CI identity needs RBAC on `k6.io/testruns` (create, delete, get, list, patch, update, watch), `configmaps` (create / patch), and `pods`, `pods/log`, `jobs` (get, list).
 
-### E.4 GitLab CI
+### E.3 k6 on the CI runner (script checks only)
+
+Use this only for script-level checks that generate no real load: `k6 inspect`, `only-verify-scripts`, or a 1-VU smoke against an ephemeral preview environment. Load and SLO gates go through §E.2.
+
+`grafana/setup-k6-action@v1` installs k6 (`k6-version`, default latest; `browser: true` adds Chrome). `grafana/run-k6-action@v1` runs scripts (it does not install k6). Inputs: `path` (required; globs, one per line), `cloud-run-locally` (`true`), `parallel` (`false`), `fail-fast` (`false`), `flags`, `inspect-flags`, `cloud-comment-on-pr` (`true`), `only-verify-scripts` (`false`), `debug`, `disable-analytics`. Output: `testRunIds`.
 
 ```yaml
-performance-test:
+name: performance-test
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    environment: staging-load          # protected environment = human approval for load
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '2.4.0'
+      - uses: grafana/run-k6-action@v1
+        with:
+          path: |
+            ./tests/smoke-*.js
+          flags: --env BASE_URL=https://staging.example.com
+          parallel: true
+          fail-fast: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-summary
+          path: summary.json
+```
+
+For Grafana Cloud add `K6_CLOUD_TOKEN`, `K6_CLOUD_PROJECT_ID` and `K6_CLOUD_STACK_ID` (required by k6 v2 for any cloud command) as secrets in `env:`. Do not copy the README's `--compatibility-mode experimental_enhanced` (removed). For workflow mechanics hand off to `platform-engineering/github-actions`.
+
+### E.4 GitLab CI
+
+The load job runs the §E.2 operator script from a `kubectl` image; the k6 image is used only to check the script.
+
+```yaml
+k6-script-check:
   stage: test
   image:
     name: grafana/k6:2.4.0
     entrypoint: ['']                   # the image's entrypoint is k6
   script:
-    - k6 run -e BASE_URL=https://staging.example.com tests/performance/test.js
+    - k6 inspect tests/performance/test.js
+    - k6 archive tests/performance/test.js -O archive.tar
+  artifacts:
+    paths: [archive.tar]
+
+k6-operator-load:
+  stage: performance
+  image:
+    name: bitnami/kubectl:1.31        # pin; any image with kubectl + bash
+    entrypoint: ['']
+  needs: [k6-script-check]
+  script:
+    - bash ci/k6-operator-run.sh       # the §E.2 script: apply → wait stage → gate exit codes → logs → delete
   artifacts:
     when: always
-    paths: [summary.json]
+    paths: [k6-runners.log]
   rules:
     - if: $CI_PIPELINE_SOURCE == "web"
       when: manual                     # human approval to start load
 ```
 
-For Grafana Cloud store `K6_CLOUD_TOKEN` (masked), `K6_CLOUD_PROJECT_ID` and `K6_CLOUD_STACK_ID` as CI/CD variables and run `k6 cloud run --local-execution`. Any other CI (Jenkins included): `docker run --rm -e BASE_URL=... -v "$(pwd)/tests:/tests" grafana/k6:2.4.0 run /tests/performance/test.js`.
+Give the job a kube context through the GitLab agent for Kubernetes or a `KUBECONFIG` file variable scoped to the RBAC in §E.2. Any other CI (Jenkins included) follows the same shape: `k6 inspect` / `k6 archive` in a `grafana/k6:2.4.0` container, then the §E.2 script with `kubectl`.
 
 ### E.5 Scheduled TestRuns (CronJob `batch/v1`)
 
@@ -1358,7 +1379,7 @@ spec:
           volumes: [{ name: k6-yaml, configMap: { name: nightly-checkout-config } }]
 ```
 
-The schedule itself is the standing approval: record who approved target, rate, duration and time window. A CronJob only starts the test; results still need a gate — alert on the runner exit codes or on SLO metrics in the backend. Alternative: a GitHub Actions `schedule` (`cron: '30 2 * * *'`) plus `workflow_dispatch` that runs the §E.3 script.
+The schedule itself is the standing approval: record who approved target, rate, duration and time window. A CronJob only starts the test; results still need a gate — alert on the runner exit codes or on SLO metrics in the backend. Alternative: a GitHub Actions `schedule` (`cron: '30 2 * * *'`) plus `workflow_dispatch` that runs the §E.2 script.
 
 ---
 
@@ -1481,7 +1502,7 @@ python3 engineering/load-tests/tools/k6_guard.py status --name N [--namespace NS
 | `summary <summary.json>` | Parses the `handleSummary` `JSON.stringify(data)` output into key metrics, threshold pass / fail, warnings and a verdict | 0 pass, 1 thresholds failed, 2 indeterminate (no threshold data) |
 | `compare <baseline> <candidate> [--tolerance PCT] [--rate-tolerance PP]` | Trend p95 / p99 / avg (percent) and rate (percentage points) regressions | 0 ok, 1 regression |
 | `render-testrun ...` | Prints TestRun YAML to stdout; never applies | — |
-| `status --name N ...` | `kubectl get` of the TestRun stage plus runner pod exit codes → verdict `pass` / `fail` / `running` / `error` | 0 pass, 1 fail, 2 kubectl unavailable, 3 running, 4 error, 5 indeterminate (no pods) |
+| `status --name N ...` | `kubectl get` of the TestRun stage plus runner pod exit codes (initializer / starter pods are labelled but ignored for the verdict) → verdict `pass` / `fail` / `running` / `error`; `indeterminate` when no runner exit code is visible; `unavailable` when the TestRun or its pods cannot be listed | 0 pass, 1 fail, 2 kubectl unavailable, 3 running, 4 error, 5 indeterminate (no pods) |
 | any | Bad usage / unreadable input | 64 usage, 66 unreadable input |
 
 ### `tools/k6_mcp_server.py`

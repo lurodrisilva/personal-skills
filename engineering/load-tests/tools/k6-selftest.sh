@@ -63,6 +63,28 @@ expect_rc "lint bad script"             1  "$(run lint "$TMP/bad.js")"
 for rule in hardcoded-secret v2-removed-executor no-thresholds open-outside-init dynamic-url-untagged; do
   if grep -q "\"$rule\"" "$TMP/out"; then ok "lint flags $rule"; else bad "lint flags $rule"; fi
 done
+# Regression cases from the PR #66 review: open() in setup(), async arrow default export,
+# mixed closed/open executors, and a trailing comment that mentions a password.
+python3 - "$TMP" <<'JS'
+import sys
+t = sys.argv[1]
+th = "export const options={thresholds:{http_req_failed:['rate<0.01']}};\n"
+open(f"{t}/setup_open.js", "w").write("import http from 'k6/http';\nimport { sleep } from 'k6';\n" + th +
+    "export function setup(){ return open('./u.json') }\nexport default function(){ http.get('https://x'); sleep(1); }\n")
+open(f"{t}/arrow.js", "w").write("import http from 'k6/http';\n" + th + "export default async () => { http.get('https://x'); }\n")
+open(f"{t}/mixed.js", "w").write("import http from 'k6/http';\nexport const options={thresholds:{http_req_failed:['rate<0.01']},"
+    "scenarios:{a:{executor:'constant-vus',vus:5,duration:'1m'},b:{executor:'constant-arrival-rate',rate:5,"
+    "duration:'1m',preAllocatedVUs:5}}};\nexport default function(){ http.get('https://x'); }\n")
+open(f"{t}/comment.js", "w").write("import http from 'k6/http';\nimport { sleep } from 'k6';\n" + th +
+    "const url = 'https://x/a//b'; // password: 'hunter22'\nexport default function(){ http.get(url); sleep(1); }\n")
+JS
+lint_has() { # name file rule
+  run lint "$2" >/dev/null; if grep -q "\"$3\"" "$TMP/out"; then ok "$1"; else bad "$1"; fi
+}
+lint_has "lint: open() in setup()"          "$TMP/setup_open.js" open-outside-init
+lint_has "lint: async arrow default body"   "$TMP/arrow.js"      no-think-time
+lint_has "lint: mixed executors think time" "$TMP/mixed.js"      no-think-time
+expect_rc "lint: trailing comment not a secret" 0 "$(run lint "$TMP/comment.js")"
 expect_rc "summary passing"             0  "$(run summary "$TMP/base.json")"
 expect_rc "summary failing threshold"   1  "$(run summary "$TMP/cand.json")"
 if grep -q dropped_iterations "$TMP/out"; then ok "summary warns on dropped_iterations"; else bad "summary warns on dropped_iterations"; fi

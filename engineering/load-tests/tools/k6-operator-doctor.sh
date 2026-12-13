@@ -27,7 +27,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -n|--namespace) [[ -n "${2:-}" && "${2:0:1}" != "-" ]] || { echo "usage: $0 [-n NS] [--context CTX]" >&2; exit 64; }; OP_NS="$2"; shift 2 ;;
     --context)      [[ -n "${2:-}" && "${2:0:1}" != "-" ]] || { echo "usage: $0 [-n NS] [--context CTX]" >&2; exit 64; }; CTX_ARGS=(--context "$2"); shift 2 ;;
-    -h|--help)      sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help)      sed -n '2,21p' "$0"; exit 0 ;;
     *)              echo "unknown argument: $1" >&2; echo "usage: $0 [-n NS] [--context CTX]" >&2; exit 64 ;;
   esac
 done

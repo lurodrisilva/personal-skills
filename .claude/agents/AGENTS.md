@@ -166,12 +166,12 @@ skill's "Subagent Orchestration" table:
 | `1password-secrets-broker.md` | 1password | Phase C — `op://` references, `op run` / `op inject`, value-free discovery and resolution checks through the guard MCP server; never prints, reads back or stores a value |
 | `1password-env-migrator.md` | 1password | Phase D — plaintext inventory (`op_guard.py scan-*`), Environments, mounted `.env`, MCP config `op run` rewrite, leftovers and the rotation list |
 | `1password-ssh-git.md` | 1password | Phase E — 1Password SSH agent, `agent.toml`, six-key limit and host pinning, commit signing via `op-ssh-sign`; owns `op-ssh-audit.sh`; public material only |
+| `1password-automation-identity.md` | 1password | Phase F — service account vs Connect vs Credential Broker, scope/expiry/rate limits, CI/CD, Kubernetes and SDK delivery; never creates or rotates an identity itself |
 | `k6-test-strategist.md` | load-tests | Phase A — test type (smoke/average/stress/spike/breakpoint/soak), open vs closed workload model, SLO-derived thresholds, runner sizing; produces a plan, never starts load |
 | `k6-script-author.md` | load-tests | Phase B — k6 v2 scripts (TypeScript native), lifecycle, tagging, correlation/parameterization, `handleSummary`, k6 Studio, extensions, `mcp-k6`; owns `k6_guard.py lint` |
 | `k6-operator-engineer.md` | load-tests | Phase C — k6-operator Helm install, `TestRun` spec, ConfigMap/archive delivery, run lifecycle and triage; owns `k6-operator-doctor.sh` + `k6_guard.py render-testrun`/`status`; never applies itself |
 | `k6-results-analyst.md` | load-tests | Phase D — summary and thresholds verdict, baseline comparison, outputs (OpenTelemetry / Prometheus RW / web dashboard), Grafana dashboards + `mcp-grafana`; owns `k6_guard.py summary`/`compare` |
 | `k6-pipeline-integrator.md` | load-tests | Phase E — GitHub Actions (setup/run-k6-action), GitLab, Jenkins, exit-code gate, k6-operator from CI, `batch/v1` CronJob schedules, Grafana Cloud k6 |
-| `1password-automation-identity.md` | 1password | Phase F — service account vs Connect vs Credential Broker, scope/expiry/rate limits, CI/CD, Kubernetes and SDK delivery; never creates or rotates an identity itself |
 
 ## Subdirectories
 None.

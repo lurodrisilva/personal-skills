@@ -44,7 +44,7 @@ self-hosted single binary (`npx supermemory local`, port 6767). Five phases
 
 ### Validation (this tree is NOT walked by the validator)
 `../../scripts/validate-skills.sh` covers only its `DOMAIN_DIRS`
-(`coding/`, `platform-engineering/`, `operations/`, `security/`,
+(`engineering/`, `platform-engineering/`, `operations/`, `security/`,
 `networking/`) — but the README badge count DOES include `ai/`. After any
 edit here, manually verify:
 
