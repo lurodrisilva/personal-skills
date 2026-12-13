@@ -1,0 +1,26 @@
+# /etc/rancher/k3s/config.yaml — AGENT (worker) node.
+# Install afterwards with: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.3+k3s1 sh -s - agent
+# (agents must never run a newer k3s than the servers).
+# Lint: python3 platform-engineering/k3s/tools/k3s_guard.py lint-config platform-engineering/k3s/templates/config-agent.yaml
+
+# Fixed registration address of the servers (LB / VIP / DNS). Used to register; must be reachable on TCP 6443.
+server: https://<REPLACE_ME_FIXED_REGISTRATION_ADDRESS>:6443
+
+# Agent token (or the server token when no agent-token is configured). Secure K10... format recommended.
+# Root-only (0600) file holding the token; inline `token: <REPLACE_ME>` also works but keeps the secret in this file.
+token-file: /etc/rancher/k3s/token
+
+# Unique node name. Hostnames must be unique cluster-wide; `with-node-id: true` appends a random suffix instead.
+# node-name: <REPLACE_ME>
+
+# Label applied at registration and on every start (never removed automatically).
+# Nodes may not self-assign kubernetes.io / k8s.io labels, so use a custom prefix.
+node-label:
+  - workload=load-generators      # example: dedicate this agent to k6 runner pods
+
+# Optional taint so only pods that tolerate it land here (applied only at registration).
+# node-taint:
+#   - workload=load-generators:NoSchedule
+
+# Private registry configuration path (default shown).
+# private-registry: /etc/rancher/k3s/registries.yaml

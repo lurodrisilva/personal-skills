@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-04-25 | Updated: 2026-08-29 | DEEPINIT: 2026-08-29 -->
+<!-- Generated: 2026-04-25 | Updated: 2026-12-13 | DEEPINIT: 2026-12-13 -->
 
 # platform-engineering
 
@@ -27,6 +27,7 @@ None at this level — all content lives in subdirectories.
 | `github-actions/` | CI/CD governance — workflow syntax, OIDC federation, SHA-pinning, attestations / SLSA Build L3 (see `github-actions/AGENTS.md`) |
 | `github-cli/` | GitHub CLI (`gh`) — command-group grammar, token-precedence auth (`GH_TOKEN`>`GITHUB_TOKEN`>keyring; GHES enterprise token), repo-context resolution (`-R`/`GH_REPO`/`set-default`), the `--json`/`--jq`/`--template` output trio, the `gh api` REST+GraphQL escape hatch (`-f` string vs `-F` typed), config + `GH_*` env, aliases + extensions (supply-chain), the dev-workflow porcelain, the Actions surface + gh-in-Actions `GH_TOKEN`+`permissions:`, and the GitHub MCP Server (referenced). Siblings `aws-cli`/`azure-cli`; boundary partner `github-actions`. Ships 3 read-only `gh` triage scripts under `tools/` + a 6-agent GitHub-CLI team in `../.claude/agents/` (see `github-cli/AGENTS.md`) |
 | `helm-chart-packages/` | Helm chart authoring + supply chain — Chart.yaml v2 contract, SemVer, standard labels, CRDs in `crds/`, signed packages + OCI `@sha256:` digest pinning (see `helm-chart-packages/AGENTS.md`) |
+| `k3s/` | **K3s** lightweight Kubernetes — install and join, config.yaml + registries.yaml, HA with embedded etcd or external datastore, snapshots and restore, flannel / Traefik / ServiceLB / Helm controller, system-upgrade-controller upgrades, secrets-encryption + certificates + CIS hardening, troubleshooting, and the k3s-side prerequisites for k6-operator load tests (hands k6 itself to `engineering/load-tests`). Ships `templates/`, read-only `tools/` + a read-only MCP surface and a 6-agent K3s team in `../.claude/agents/` (see `k3s/AGENTS.md`) |
 | `kafka-load-test/` | Load testing Kafka + Kafka-driven services — paired-tool methodology (`perf-test.sh` broker baseline + `k6 + xk6-kafka` headline), four-quadrant watch list, first-breach stop conditions (see `kafka-load-test/AGENTS.md`) |
 | `kafka-strimzi-operator/` | Apache Kafka on Kubernetes via the Strimzi operator — KRaft-only role-split `KafkaNodePool`s, the verbatim `BrokerCapacity` API contract, Cruise Control rebalance modes, perf-test playbook against the four limiting resources (CPU / network-in / network-out / log disk), `Hex.Scaffold` consumer/producer integration notes (see `kafka-strimzi-operator/AGENTS.md`) |
 | `kubernetes-operator-golang/` | **Building** Kubernetes Operators in Go (kubebuilder go/v4 + controller-runtime) — CRD/API design, the level-based idempotent Reconcile loop, webhooks, RBAC, envtest, OLM packaging; ships a 5-agent operator team in `../.claude/agents/` (see `kubernetes-operator-golang/AGENTS.md`) |
@@ -62,7 +63,7 @@ None at this level — all content lives in subdirectories.
 ### Internal
 - `../README.md` — references each skill in the "Platform Engineering" table; rename → README update required.
 - `../scripts/validate-skills.sh` — validates this tree (its `DOMAIN_DIRS` includes `platform-engineering/`); CI runs it on every push and PR.
-- `../.claude/agents/` — companion subagent teams that some skills here orchestrate (`crossplane`, `kubernetes-operator-golang`, `dynatrace`, `azure-finops`, `aws-finops`, `terraform-iac`, `azure-cli`, `github-cli`, `opencost`, `platform-architect`, `vercel`, `vercel-git-cicd`).
+- `../.claude/agents/` — companion subagent teams that some skills here orchestrate (`crossplane`, `kubernetes-operator-golang`, `dynatrace`, `azure-finops`, `aws-finops`, `terraform-iac`, `azure-cli`, `github-cli`, `opencost`, `platform-architect`, `vercel`, `vercel-git-cicd`, `k3s` via `../.claude/agents/k3s-*.md`).
 - `../operations/kubernetes-finops/` — boundary partner of `opencost/`. The two skills
   deliberately split tool-vs-practice and cross-reference each other; changing one
   side's scope means updating the other.

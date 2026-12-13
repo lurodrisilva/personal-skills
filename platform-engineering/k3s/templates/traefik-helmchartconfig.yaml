@@ -1,0 +1,22 @@
+# /var/lib/rancher/k3s/server/manifests/traefik-config.yaml — overrides values of the PACKAGED Traefik chart.
+# Never edit /var/lib/rancher/k3s/server/manifests/traefik.yaml: k3s rewrites it at startup.
+# Only one HelmChartConfig per chart. Name and namespace must match the HelmChart (traefik / kube-system).
+# Copy to every server (manifest directories are not synced between servers).
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    # Traefik chart v40 (shipped since the June 2026 k3s releases v1.33.13 / v1.34.9 / v1.35.6 / v1.36.2 and later) moved the key
+    # `service.type` to `service.spec.type`. The old key is silently ignored and Traefik stays LoadBalancer.
+    service:
+      spec:
+        type: LoadBalancer        # ClusterIP to stop ServiceLB from binding 80/443 on every node
+    # Example from the docs: trust X-Forwarded-* only from your edge proxy range.
+    # ports:
+    #   web:
+    #     forwardedHeaders:
+    #       trustedIPs:
+    #         - 10.0.0.0/8

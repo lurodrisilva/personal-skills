@@ -1,0 +1,31 @@
+# /var/lib/rancher/k3s/server/manifests/k6-operator.yaml — installs Grafana k6-operator through the
+# k3s embedded Helm controller (helm.cattle.io/v1 HelmChart, https://docs.k3s.io/add-ons/helm).
+#
+# k6-operator is THIS cluster's chosen standard for load and performance tests. It is not a k3s
+# recommendation: the k3s docs do not mention k6. k3s maintainers state that "Any tool that works on
+# other Kubernetes distros should also work on K3s." (https://github.com/k3s-io/k3s/discussions/10482)
+#
+# Placement: drop the file into /var/lib/rancher/k3s/server/manifests/ on a server node; the deploy
+# controller applies it. With several servers, keeping that directory in sync is your job, so either
+# place it on every server or `kubectl apply` it once and keep it in Git.
+# Removing it: deleting the file does NOT delete the resources. Run
+#   kubectl delete helmchart -n kube-system k6-operator
+# Render the same object with the guard tool:
+#   python3 platform-engineering/k3s/tools/k3s_guard.py render-k6-helmchart --chart-version 4.8.0
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: k6-operator            # RFC 1123 name (no underscores)
+  namespace: kube-system       # HelmChart objects live in kube-system; the install Job runs here
+spec:
+  repo: https://grafana.github.io/helm-charts
+  chart: k6-operator
+  version: 4.8.0               # chart 4.8.0 = k6-operator appVersion 1.8.0; always pin
+  targetNamespace: k6-operator-system
+  createNamespace: true        # documented HelmChart field (default false)
+  # failurePolicy: reinstall   # documented values: reinstall (default) | abort
+  # timeout: 300s              # documented default
+  # backOffLimit: 1000         # documented default retries of the helm install Job
+  # valuesContent: |-
+  #   Chart values go here (YAML). Check `helm show values grafana/k6-operator --version 4.8.0`
+  #   before adding any key; none are set by this template.

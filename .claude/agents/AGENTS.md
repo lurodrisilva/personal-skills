@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-28 | Updated: 2026-12-12 | DEEPINIT: 2026-12-12 -->
+<!-- Generated: 2026-06-28 | Updated: 2026-12-13 | DEEPINIT: 2026-12-13 -->
 
 # agents
 
@@ -35,6 +35,7 @@ skill's "Subagent Orchestration" table:
 - **CNAB-444 team** → `file-exchange/cnab-444/SKILL.md`
 - **1Password team** → `security/1password/SKILL.md`
 - **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
+- **k3s team** → `platform-engineering/k3s/SKILL.md`
 
 ## Key Files
 | File | Team | Description |
@@ -172,6 +173,12 @@ skill's "Subagent Orchestration" table:
 | `k6-operator-engineer.md` | load-tests | Phase C — k6-operator Helm install, `TestRun` spec, ConfigMap/archive delivery, run lifecycle and triage; owns `k6-operator-doctor.sh` + `k6_guard.py render-testrun`/`status`; never applies itself |
 | `k6-results-analyst.md` | load-tests | Phase D — summary and thresholds verdict, baseline comparison, outputs (OpenTelemetry / Prometheus RW / web dashboard), Grafana dashboards + `mcp-grafana`; owns `k6_guard.py summary`/`compare` |
 | `k6-pipeline-integrator.md` | load-tests | Phase E — GitHub Actions (setup/run-k6-action), GitLab, Jenkins, exit-code gate, k6-operator from CI, `batch/v1` CronJob schedules, Grafana Cloud k6 |
+| `k3s-installer.md` | k3s | Phase A — preflight and requirements, install script + `INSTALL_K3S_*` pinning, `config.yaml` / `config.yaml.d`, tokens, `registries.yaml` + Spegel + air-gap, server roles, uninstall; owns `k3s-preflight.sh` + `k3s_guard.py lint-config`/`lint-registries`/`ports` |
+| `k3s-ha-datastore-operator.md` | k3s | Phase B — SQLite vs embedded etcd vs external DB, odd-server HA + fixed registration address + `--tls-san`, load balancers, must-match server flags, etcd snapshots (local + S3), `--cluster-reset` restore; owns `k3s_guard.py diff-server-flags` |
+| `k3s-networking-engineer.md` | k3s | Phase C — CIDRs, flannel backends, dual-stack, multicloud wireguard/Tailscale, CoreDNS, Traefik via `HelmChartConfig`, ServiceLB, embedded NetworkPolicy controller, Helm controller, local-path storage; hands Calico CNI to `calico-architect` |
+| `k3s-upgrade-security-operator.md` | k3s | Phase D — channels, manual and system-upgrade-controller upgrades, rollback, secrets-encryption, token and certificate rotation, CIS hardening, PSA + audit; owns `k3s_guard.py render-upgrade-plans` |
+| `k3s-loadtest-platform.md` | k3s | Phase E — k3s side of k6-operator performance tests: `HelmChart` install in the server manifests dir, runner placement off servers, local-path PVC, `:6565` NetworkPolicy, sizing; owns `k3s_guard.py render-k6-helmchart`; hands TestRun / scripts / results / CI to the k6 team |
+| `k3s-troubleshooter.md` | k3s | Phase F — `journalctl -u k3s`, containerd log, `k3s check-config`, known issues (iptables, nm-cloud-setup, firewalld), join / quorum / HelmChart job failures; owns `k3s-doctor.sh`; hands pod-level triage to `k8s-workload-troubleshooter` |
 
 ## Subdirectories
 None.
@@ -230,7 +237,11 @@ None.
   plaintext off disk → secrets-broker runs commands through `op run`, with
   ssh-git and automation-identity independent of that chain; load-tests:
   test-strategist plans → script-author writes → operator-engineer runs the
-  TestRun → results-analyst judges → pipeline-integrator makes it repeatable).
+  TestRun → results-analyst judges → pipeline-integrator makes it repeatable; k3s:
+  installer builds the nodes → ha-datastore-operator makes the control plane
+  survive → networking-engineer shapes CNI and add-ons → upgrade-security-operator
+  keeps it current and hardened, loadtest-platform prepares the cluster and
+  hands TestRun work to the k6 team, and troubleshooter is cross-cutting).
 - These agents are **repo-scoped** (see `../AGENTS.md`). If you add an agent, also
   add it to the owning skill's Subagent Orchestration table and that skill dir's
   `AGENTS.md` "Companion Subagents" section; if you rename one, update both sides.
@@ -336,6 +347,12 @@ None.
   model + parallelism splits load + gate on runner exit codes, not stage +
   pinned images + no secrets in scripts + read-only inspection / gated,
   human-approved load).
+- `../../platform-engineering/k3s/SKILL.md` — the contract the k3s team reads
+  first and enforces (config file over flags + servers match on critical flags +
+  odd etcd servers + snapshot only counts once restored + one minor at a time +
+  customize packaged charts via HelmChartConfig + k6-operator is this cluster's
+  chosen load-test standard, not a k3s recommendation + read-only inspection /
+  gated, human-approved changes).
 
 ### External
 - Claude Code subagent runtime (loads `tools` / `model` from frontmatter).

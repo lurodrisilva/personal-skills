@@ -1,0 +1,25 @@
+# /etc/rancher/k3s/registries.yaml — containerd mirror + auth. Must exist on EVERY node that pulls
+# from the registry; restart k3s / k3s-agent on each node after changing it.
+# (https://docs.k3s.io/installation/private-registry)
+# Lint: python3 platform-engineering/k3s/tools/k3s_guard.py lint-registries platform-engineering/k3s/templates/registries.yaml
+# Never commit real credentials: render this file from your secret store on the host.
+
+mirrors:
+  docker.io:
+    endpoint:
+      - "https://<REPLACE_ME_MIRROR_HOST>:5000"   # tried in order; the default endpoint is tried last
+                                                  # unless --disable-default-registry-endpoint is set
+  "*":                                            # wildcard must be quoted; inherits tls config only, never auth
+    endpoint:
+      - "https://<REPLACE_ME_MIRROR_HOST>:5000"
+
+configs:
+  "<REPLACE_ME_MIRROR_HOST>:5000":
+    auth:
+      username: <REPLACE_ME>
+      password: <REPLACE_ME>
+    tls:
+      ca_file: /etc/rancher/k3s/registry-ca.crt   # CA that signed the mirror's certificate
+      # cert_file: /etc/rancher/k3s/registry-client.crt   # mTLS client certificate (optional)
+      # key_file: /etc/rancher/k3s/registry-client.key
+      # insecure_skip_verify: false                       # never true outside a lab

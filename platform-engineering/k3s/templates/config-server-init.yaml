@@ -1,0 +1,56 @@
+# /etc/rancher/k3s/config.yaml — FIRST server of an embedded-etcd HA cluster.
+# Every key is a `k3s server` flag without the leading `--` (https://docs.k3s.io/installation/configuration).
+# Install afterwards with: curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.3+k3s1 sh -s - server
+# Lint before copying to the host:
+#   python3 platform-engineering/k3s/tools/k3s_guard.py lint-config platform-engineering/k3s/templates/config-server-init.yaml
+
+# Bootstrap a new embedded etcd cluster on this node (only on the first server; joiners use `server:` instead).
+cluster-init: true
+
+# Shared secret for joining servers and agents. It is cluster-admin equivalent and also the PBKDF2
+# passphrase for the encrypted bootstrap data: back it up together with every etcd snapshot.
+# The value is written to /var/lib/rancher/k3s/server/token after first start.
+# Prefer `token-file:` so the secret never sits in this file.
+# Root-only (0600) file holding the token; inline `token: <REPLACE_ME>` also works but keeps the secret in this file.
+token-file: /etc/rancher/k3s/token
+
+# Optional separate credential for agents (must be identical on all servers).
+# agent-token: <REPLACE_ME>
+
+# Every name or IP clients use for the API server (load balancer VIP, DNS name).
+# Set BEFORE first start; adding a SAN later needs `k3s certificate rotate` with k3s stopped.
+tls-san:
+  - <REPLACE_ME_FIXED_REGISTRATION_ADDRESS>   # e.g. the VIP 10.10.10.100 or k3s-api.example.internal
+
+# Kubeconfig /etc/rancher/k3s/k3s.yaml defaults to mode 600, root-owned. Never set write-kubeconfig-mode: 644
+# (world-readable admin credentials); use write-kubeconfig-group if a group needs read access.
+
+# ---- MUST MATCH on every server (copy these keys verbatim into config-server-join.yaml) ----
+cluster-cidr: 10.42.0.0/16        # pod network (default)
+service-cidr: 10.43.0.0/16        # service network (default)
+cluster-dns: 10.43.0.10           # CoreDNS service IP (default)
+cluster-domain: cluster.local     # default
+flannel-backend: vxlan            # vxlan (default) | host-gw | wireguard-native | none
+secrets-encryption: true          # encrypt Secrets at rest; key in /var/lib/rancher/k3s/server/cred/encryption-config.json
+# disable:                        # packaged components to skip; keep the list identical on all servers
+#   - traefik
+#   - servicelb
+# disable-network-policy: true    # only when a replacement CNI enforces NetworkPolicy (e.g. Calico)
+
+# Keep control-plane nodes free of ordinary workloads (load-test runners included).
+# Taints are applied only at registration.
+# Dedicated control plane only: enable when agents exist to run workloads, otherwise nothing
+# but critical add-ons can schedule anywhere.
+# node-taint:
+#   - CriticalAddonsOnly=true:NoExecute
+
+# Scheduled etcd snapshots: defaults are cron "0 */12 * * *", retention 5,
+# dir /var/lib/rancher/k3s/server/db/snapshots. Override explicitly so the intent is reviewed.
+etcd-snapshot-schedule-cron: "0 */12 * * *"
+etcd-snapshot-retention: 5
+# Off-host copies (credentials via AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env, never in this file):
+# etcd-s3: true
+# etcd-s3-endpoint: s3.amazonaws.com
+# etcd-s3-bucket: <REPLACE_ME>
+# etcd-s3-folder: <REPLACE_ME>
+# etcd-s3-region: us-east-1
