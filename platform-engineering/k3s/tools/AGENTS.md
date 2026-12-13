@@ -44,8 +44,8 @@ An absent key is compared as its documented default. Other `disable` differences
   endpoint URLs are printed without userinfo.
 - Python is stdlib only (PyYAML optional), Python 3.9+ with `from __future__ import annotations`.
   Shell scripts use `set -euo pipefail` and keep the read-only header comment.
-- Every flag, `--disable` value, port and CRD must trace to `docs.k3s.io` (fact base
-  `.omc/research/k3s/`). Do not add invented keys to the allowlists.
+- Every flag, `--disable` value, port and CRD must trace to `docs.k3s.io` (cited in the
+  References section of `../SKILL.md`). Do not add invented keys to the allowlists.
 - Exit codes are part of the contract with `../SKILL.md` and `../AGENTS.md`; change them together.
 
 ### Testing Requirements
