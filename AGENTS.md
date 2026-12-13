@@ -17,7 +17,7 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
 | Directory | Purpose |
 |-----------|---------|
 | `ai/` | AI-tooling skills — tools that AI coding assistants drive or integrate with, e.g. knowledge-graph builders and MCP servers (see `ai/AGENTS.md`) |
-| `coding/` | Application-development skills — language, framework, build-tooling guidance (see `coding/AGENTS.md`) |
+| `engineering/` | Application-development skills — language, framework, build-tooling guidance (see `engineering/AGENTS.md`) |
 | `platform-engineering/` | Infrastructure, DevOps, CI/CD, supply-chain, observability skills (see `platform-engineering/AGENTS.md`) |
 | `operations/` | Day-2 / SRE skills for **operating** running systems — e.g. `kubernetes-operations` (see `operations/AGENTS.md`) |
 | `security/` | Security / hardening / threat-model skills — e.g. `kubernetes-security` (ships read-only audit scripts under `tools/`) and `1password` (ships a value-free `op` wrapper + MCP server under `tools/`) (see `security/AGENTS.md`) |
@@ -33,9 +33,9 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
 
 ### Working In This Directory
 - Almost every change is authoring or editing a `SKILL.md`. There is no application code, no build, no test runner.
-- Adding a skill requires picking the correct domain directory **first** (`coding/` vs `platform-engineering/` vs `operations/` vs `security/` vs `networking/` vs `file-exchange/` — build skills vs infra skills vs Day-2/run-it skills vs secure/harden/threat-model skills vs networking-plane/CNI skills vs file-format/interchange-layout skills), then a kebab-case sub-directory, then a `SKILL.md` matching the contract documented in `CLAUDE.md`.
+- Adding a skill requires picking the correct domain directory **first** (`engineering/` vs `platform-engineering/` vs `operations/` vs `security/` vs `networking/` vs `file-exchange/` — build skills vs infra skills vs Day-2/run-it skills vs secure/harden/threat-model skills vs networking-plane/CNI skills vs file-format/interchange-layout skills), then a kebab-case sub-directory, then a `SKILL.md` matching the contract documented in `CLAUDE.md`.
 - Directory names are stable references — `README.md` tables and external docs link to them. Do not rename a skill directory without updating `README.md`.
-- The frontmatter `name:` field is independent of the directory name (e.g. `coding/dotnet-hex-clean/` declares `name: dotnet-clean-arch`). Both forms are valid.
+- The frontmatter `name:` field is independent of the directory name (e.g. `engineering/dotnet-hex-clean/` declares `name: dotnet-clean-arch`). Both forms are valid.
 - **Adding a skill touches five places, not one.** The validator only checks the
   `SKILL.md`, so the other four drift silently: (1) the skill's own `SKILL.md`,
   (2) a sibling `AGENTS.md` in the new skill directory, (3) a new row in the **parent
@@ -48,7 +48,7 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
   because tooling detects parents with a plain `grep` for that comment, and a literal
   example in this file would make the root look like a child.) A directory that is
   empty, or that holds only
-  git-ignored local state (e.g. `coding/.claude/`, which contains just an ignored
+  git-ignored local state (e.g. `engineering/.claude/`, which contains just an ignored
   `settings.local.json`), intentionally gets **no** `AGENTS.md` — don't "fix" those as
   gaps. `.omc/` and `.serena/` are git-ignored per-clone state and are likewise excluded.
 
@@ -56,7 +56,7 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
 - Run `./scripts/validate-skills.sh` before every push.
 - Exit code = error count; CI runs the same script via `.github/workflows/validate-skills.yml`.
 - The validator requires `yq` on `PATH` (Mike Farah's Go implementation, same binary as `mikefarah/yq@master` in CI).
-- **Validator coverage:** the validator walks every domain in its `DOMAIN_DIRS` array — currently `coding/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, **and** `file-exchange/`. All six are CI-checked on every push and PR. `ai/`, `omc-learned/`, and `scripts/` are **not** walked — manually re-check frontmatter validity and fenced-block balance when editing a `SKILL.md` outside the covered domains. Add a new top-level domain to `DOMAIN_DIRS` to extend coverage.
+- **Validator coverage:** the validator walks every domain in its `DOMAIN_DIRS` array — currently `engineering/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, **and** `file-exchange/`. All six are CI-checked on every push and PR. `ai/`, `omc-learned/`, and `scripts/` are **not** walked — manually re-check frontmatter validity and fenced-block balance when editing a `SKILL.md` outside the covered domains. Add a new top-level domain to `DOMAIN_DIRS` to extend coverage.
 
 ### Common Patterns
 - `license: BSD-3-Clause` on every SKILL.md (matches root `LICENSE`).

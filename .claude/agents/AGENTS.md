@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-28 | Updated: 2026-11-18 | DEEPINIT: 2026-11-04 -->
+<!-- Generated: 2026-06-28 | Updated: 2026-12-12 | DEEPINIT: 2026-11-04 -->
 
 # agents
 
@@ -34,6 +34,7 @@ skill's "Subagent Orchestration" table:
 - **Kapso-WhatsApp team** → `ai/kapso-whatsapp/SKILL.md`
 - **CNAB-444 team** → `file-exchange/cnab-444/SKILL.md`
 - **1Password team** → `security/1password/SKILL.md`
+- **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
 
 ## Key Files
 | File | Team | Description |
@@ -165,6 +166,11 @@ skill's "Subagent Orchestration" table:
 | `1password-secrets-broker.md` | 1password | Phase C — `op://` references, `op run` / `op inject`, value-free discovery and resolution checks through the guard MCP server; never prints, reads back or stores a value |
 | `1password-env-migrator.md` | 1password | Phase D — plaintext inventory (`op_guard.py scan-*`), Environments, mounted `.env`, MCP config `op run` rewrite, leftovers and the rotation list |
 | `1password-ssh-git.md` | 1password | Phase E — 1Password SSH agent, `agent.toml`, six-key limit and host pinning, commit signing via `op-ssh-sign`; owns `op-ssh-audit.sh`; public material only |
+| `k6-test-strategist.md` | load-tests | Phase A — test type (smoke/average/stress/spike/breakpoint/soak), open vs closed workload model, SLO-derived thresholds, runner sizing; produces a plan, never starts load |
+| `k6-script-author.md` | load-tests | Phase B — k6 v2 scripts (TypeScript native), lifecycle, tagging, correlation/parameterization, `handleSummary`, k6 Studio, extensions, `mcp-k6`; owns `k6_guard.py lint` |
+| `k6-operator-engineer.md` | load-tests | Phase C — k6-operator Helm install, `TestRun` spec, ConfigMap/archive delivery, run lifecycle and triage; owns `k6-operator-doctor.sh` + `k6_guard.py render-testrun`/`status`; never applies itself |
+| `k6-results-analyst.md` | load-tests | Phase D — summary and thresholds verdict, baseline comparison, outputs (OpenTelemetry / Prometheus RW / web dashboard), Grafana dashboards + `mcp-grafana`; owns `k6_guard.py summary`/`compare` |
+| `k6-pipeline-integrator.md` | load-tests | Phase E — GitHub Actions (setup/run-k6-action), GitLab, Jenkins, exit-code gate, k6-operator from CI, `batch/v1` CronJob schedules, Grafana Cloud k6 |
 | `1password-automation-identity.md` | 1password | Phase F — service account vs Connect vs Credential Broker, scope/expiry/rate limits, CI/CD, Kubernetes and SDK delivery; never creates or rotates an identity itself |
 
 ## Subdirectories
@@ -222,7 +228,9 @@ None.
   post-cessão instructions → file-auditor validates both independently;
   1password: setup-doctor proves the machine is wired → env-migrator gets
   plaintext off disk → secrets-broker runs commands through `op run`, with
-  ssh-git and automation-identity independent of that chain).
+  ssh-git and automation-identity independent of that chain; load-tests:
+  test-strategist plans → script-author writes → operator-engineer runs the
+  TestRun → results-analyst judges → pipeline-integrator makes it repeatable).
 - These agents are **repo-scoped** (see `../AGENTS.md`). If you add an agent, also
   add it to the owning skill's Subagent Orchestration table and that skill dir's
   `AGENTS.md` "Companion Subagents" section; if you rename one, update both sides.
@@ -323,6 +331,11 @@ None.
   reference-don't-copy + verify by resolution, not display + human approval
   per session + least-privilege unattended identity + migration ends with
   rotation + read-only inspection / gated, human-approved actions).
+- `../../engineering/load-tests/SKILL.md` — the contract the Load-Tests (k6)
+  team reads first and enforces (thresholds are the verdict + open vs closed
+  model + parallelism splits load + gate on runner exit codes, not stage +
+  pinned images + no secrets in scripts + read-only inspection / gated,
+  human-approved load).
 
 ### External
 - Claude Code subagent runtime (loads `tools` / `model` from frontmatter).
