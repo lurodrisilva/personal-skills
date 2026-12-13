@@ -17,7 +17,7 @@ Skill for **installing, operating and hardening K3s**, the lightweight CNCF-conf
 
 | Directory | Purpose |
 |-----------|---------|
-| `templates/` | Nine copy-ready manifests: `config-server-init.yaml`, `config-server-join.yaml`, `config-agent.yaml`, `registries.yaml`, `traefik-helmchartconfig.yaml`, `k6-operator-helmchart.yaml`, `k6-runner-networkpolicy.yaml`, `k6-testrun-smoke.yaml`, `system-upgrade-plans.yaml` |
+| `templates/` | Nine copy-ready manifests: `config-server-init.yaml`, `config-server-join.yaml`, `config-agent.yaml`, `registries.yaml`, `traefik-helmchartconfig.yaml`, `k6-operator-helmchart.yaml`, `k6-runner-networkpolicy.yaml`, `k6-testrun-smoke.yaml`, `system-upgrade-plans.yaml` (see `templates/AGENTS.md`) |
 | `tools/` | Read-only preflight, doctor, guard CLI, MCP server and self-test (see `tools/AGENTS.md`) |
 
 ## For AI Agents
