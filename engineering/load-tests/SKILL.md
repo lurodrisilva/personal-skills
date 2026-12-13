@@ -51,7 +51,22 @@ Neighbours: Prometheus / Grafana stack operations → `operations/observability-
 
 ---
 
-## 0. Scope and version gate (do this first)
+## CORE PRINCIPLES (non-negotiable)
+
+1. **Load is never started without explicit human approval.** Any of these generates real traffic: `k6 run` against a non-local target, `k6 cloud run`, `kubectl apply` of a `TestRun`, `helm`/CronJob that creates one, `run_script` of the mcp-k6 server. Before running, state and get a "yes" for: **target (base URL / host), peak rate or VUs, duration, and when**. Unapproved load on production is an incident; on shared staging it ruins someone else's test. Validation (`k6 inspect`, `k6 archive`, `k6_guard.py lint`, `validate_script` against a local mock) is not load.
+2. **Thresholds encode SLOs. A test without thresholds is a demo.** With no thresholds k6 always exits 0. Every script that may run in CI has `options.thresholds` for at least error rate (`http_req_failed`) and latency (`http_req_duration` p95/p99), plus `checks` if checks exist. A failed threshold exits **99**.
+3. **Use the open model (arrival-rate executors) for throughput SLOs.** Closed-model VU loops slow down when the system slows down (coordinated omission) and hide the problem. "Must serve 300 req/s at p95 < 400 ms" ⇒ `constant-arrival-rate` / `ramping-arrival-rate`, and watch `dropped_iterations`.
+4. **Smoke before load.** Every script runs first as a smoke test (1–5 VUs, 30 s–3 min). Then average-load, then stress / spike / soak / breakpoint. On the operator, run `parallelism: 1` before scaling out.
+5. **Secrets never live in scripts, ConfigMaps or `arguments`.** Use `k6/secrets` (`--secret-source`) or env injected from a Kubernetes `Secret` (`runner.env[].valueFrom.secretKeyRef` / `envFrom`). Scripts in a ConfigMap are readable by anyone with `get configmaps`.
+6. **Tag dynamic URLs with `name`.** `/users/123`, `/users/124`, … each become a time series and blow up metric cardinality on the load generator and in Prometheus. Use `{ tags: { name: 'GET /users/:id' } }` or the `http.url` template tag.
+7. **Pin versions.** Pin `k6` in CI (`setup-k6-action` `k6-version`), the operator chart (`--version 4.8.0`), and **always set `runner.image`** in a TestRun. The docs and the code disagree on the default runner image, and `grafana/k6:latest` drifts.
+8. **Measure the load generator too.** A saturated runner (CPU > 80 %, memory > 90 %, NIC full) produces latency that belongs to the client, not the system under test.
+9. **The CI gate is the runner exit code, not the TestRun stage.** A TestRun whose thresholds failed still reaches stage `finished`.
+10. **Test pre-production that looks like production.** Breakpoint tests do not belong in autoscaling environments unless autoscaling is what you test.
+
+---
+
+## Scope and version gate (do this before any phase)
 
 Run these before writing or reviewing anything. The answers decide which syntax is valid.
 
@@ -98,21 +113,6 @@ Old snippets on the web break silently against v2. Rewrite them:
 | — | New: `--out web-dashboard`, exit code 97 for non-threshold cloud aborts |
 
 Later minors: v2.2.0 streams cloud logs by default (`--no-cloud-logs` to opt out); v2.3.0 adds `--scenario <name>` (not combinable with `--vus` / `--duration`), `--once`, `K6_PROMETHEUS_RW_LABELS`, `--log-ns-timestamps`; **v2.4.0 deprecates the built-in `influxdb` and `experimental-prometheus-rw` outputs (removal planned for v3) — migrate to `-o opentelemetry`**. Both still work in v2.x. v2.4.0 also adds `--http-debug-redact` and `http.query()`.
-
----
-
-## CORE PRINCIPLES (non-negotiable)
-
-1. **Load is never started without explicit human approval.** Any of these generates real traffic: `k6 run` against a non-local target, `k6 cloud run`, `kubectl apply` of a `TestRun`, `helm`/CronJob that creates one, `run_script` of the mcp-k6 server. Before running, state and get a "yes" for: **target (base URL / host), peak rate or VUs, duration, and when**. Unapproved load on production is an incident; on shared staging it ruins someone else's test. Validation (`k6 inspect`, `k6 archive`, `k6_guard.py lint`, `validate_script` against a local mock) is not load.
-2. **Thresholds encode SLOs. A test without thresholds is a demo.** With no thresholds k6 always exits 0. Every script that may run in CI has `options.thresholds` for at least error rate (`http_req_failed`) and latency (`http_req_duration` p95/p99), plus `checks` if checks exist. A failed threshold exits **99**.
-3. **Use the open model (arrival-rate executors) for throughput SLOs.** Closed-model VU loops slow down when the system slows down (coordinated omission) and hide the problem. "Must serve 300 req/s at p95 < 400 ms" ⇒ `constant-arrival-rate` / `ramping-arrival-rate`, and watch `dropped_iterations`.
-4. **Smoke before load.** Every script runs first as a smoke test (1–5 VUs, 30 s–3 min). Then average-load, then stress / spike / soak / breakpoint. On the operator, run `parallelism: 1` before scaling out.
-5. **Secrets never live in scripts, ConfigMaps or `arguments`.** Use `k6/secrets` (`--secret-source`) or env injected from a Kubernetes `Secret` (`runner.env[].valueFrom.secretKeyRef` / `envFrom`). Scripts in a ConfigMap are readable by anyone with `get configmaps`.
-6. **Tag dynamic URLs with `name`.** `/users/123`, `/users/124`, … each become a time series and blow up metric cardinality on the load generator and in Prometheus. Use `{ tags: { name: 'GET /users/:id' } }` or the `http.url` template tag.
-7. **Pin versions.** Pin `k6` in CI (`setup-k6-action` `k6-version`), the operator chart (`--version 4.8.0`), and **always set `runner.image`** in a TestRun. The docs and the code disagree on the default runner image, and `grafana/k6:latest` drifts.
-8. **Measure the load generator too.** A saturated runner (CPU > 80 %, memory > 90 %, NIC full) produces latency that belongs to the client, not the system under test.
-9. **The CI gate is the runner exit code, not the TestRun stage.** A TestRun whose thresholds failed still reaches stage `finished`.
-10. **Test pre-production that looks like production.** Breakpoint tests do not belong in autoscaling environments unless autoscaling is what you test.
 
 ---
 
