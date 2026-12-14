@@ -442,6 +442,37 @@ receivers:
 - Validate the whole thing in CI: `amtool check-config alertmanager.yml` and dry-run the
   tree with `amtool config routes test` (`tools/alert-routing-check.sh`).
 
+### `for:` vs normal restarts — the eviction page
+A `for:` shorter than the time a component takes to restart normally turns **every
+routine eviction** (node consolidation, spot interruption, rolling upgrade) into a page.
+The usual trap is a "target down or gone" rule:
+
+```yaml
+- alert: DatabaseExporterDown
+  expr: |
+    max by (cluster) (db_collector_up) == 0
+    or
+    (max_over_time(db_collector_up[6h]) unless db_collector_up)   # existed in the last 6h, absent now
+  for: 2m
+```
+
+The first branch covers "pod present, collector cannot reach the database". The second
+(`absent()`-style, "series existed in the last 6h but not now") covers "pod gone". An
+evicted single-instance pod falls into the second branch: while it shuts down and the
+replacement starts (minutes, for a database with a graceful-shutdown timeout) the series
+is absent, so the rule pages after 2 min on every eviction.
+
+- **Fix the cause, not `for:`.** Stop the eviction (`karpenter.sh/do-not-disrupt` on the
+  pod, a shorter graceful-shutdown timeout, or 2+ replicas with a PDB) and keep `for:`
+  as is. Stretching `for:` past the restart time also hides the next real outage.
+- Before changing anything, measure: firing/resolved times against eviction and pod
+  recreation events in the audit log (see the `alert-triage` skill). The gap between
+  eviction and recreation should match the page duration.
+- Related traps: `increase()` over a window returns 0 for a counter that was just born
+  already at N (prove with the absolute value); a "new series" rule written as
+  `X unless X offset 10m` pages falsely after any scrape gap unless it also checks that
+  the producer is up.
+
 ---
 
 ## ANTI-PATTERNS (each one bites)
@@ -460,6 +491,8 @@ receivers:
 | SLO with no error-budget policy | a vanity number nobody acts on | define what burning the budget *does* (freeze/page/review) |
 | 60-panel "god dashboard" | nobody reads it; hides the signal | RED/USE panels that answer one question + links |
 | Pinning a Prometheus/Collector/Loki version in guidance | breaks as components ship fast | describe behavior; verify against the upstream docs |
+| `for:` shorter than a normal restart on a "target absent" rule | every eviction / rollout pages | stop the eviction or add replicas; keep `for:` |
+| Raising `for:` to silence eviction pages | the next real outage pages late or never | fix the cause (do-not-disrupt, shutdown timeout, replicas) |
 
 ---
 
@@ -467,6 +500,7 @@ receivers:
 
 **Metrics & rules**
 - [ ] Recording rules precompute SLO/RED aggregates; alerting rules are symptom-based with `for:` + `severity`.
+- [ ] Each `for:` is longer than the component's normal restart time, or the component is protected from routine eviction.
 - [ ] `ServiceMonitor`/`PodMonitor` discovered by the Prometheus instance; targets `UP`.
 - [ ] Cardinality bounded; high-cardinality metrics/labels dropped; `promtool check rules` clean.
 

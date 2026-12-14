@@ -341,6 +341,57 @@ spec:
   `terminationGracePeriod` caps drain and lets Drift proceed past blocking PDBs once
   expired.
 
+### Single-instance stateful pods vs consolidation (production gotchas)
+
+- **Consolidation evicts a single-instance database pod.** With
+  `WhenEmptyOrUnderutilized` and a short `consolidateAfter` (e.g. `1m`), Karpenter
+  repacks the node that holds a one-replica database pod (e.g. a CloudNativePG cluster
+  with `instances: 1`). The operator's graceful shutdown plus restart keeps the database
+  down for minutes (about 3 min with a 180 s smart-shutdown timeout) — longer than an
+  alert with `for: 2m`, so every consolidation pages. Fix the cause: annotate the **pod**
+  `karpenter.sh/do-not-disrupt: "true"` (through the operator's inherited-metadata field
+  so it reaches pods it creates). Do not raise the alert's `for:`.
+- **A PDB on a single replica protects nothing and traps the node.** `maxUnavailable: 0`
+  on one pod blocks eviction forever: drift and expiry wait indefinitely (a node can sit
+  `Drifted` for weeks). Use 2+ replicas with a PDB, or `do-not-disrupt` with a
+  `terminationGracePeriod` on the NodePool.
+- **`terminationGracePeriod` (TGP) is read from the NodeClaim, not the NodePool** (v1
+  API). The NodePool's `spec.template.spec.terminationGracePeriod` is copied into each
+  NodeClaim only when it is created, so:
+  - changing it changes the NodePool template hash → **every node goes `Drifted`** and is
+    replaced at the budget's pace (treat it as a fleet change, apply in a window);
+  - existing NodeClaims never get the new value, so a node that runs a
+    `do-not-disrupt` pod stays `Drifted` (no TGP → drain waits indefinitely) until you
+    move that pod by hand.
+  - Check both sides:
+```bash
+kubectl get nodepool <pool> -o jsonpath='{.spec.template.spec.terminationGracePeriod}{"\n"}'
+kubectl get nodeclaim -o custom-columns=NAME:.metadata.name,TGP:.spec.terminationGracePeriod,NODE:.status.nodeName
+```
+- **Runbook — move a `do-not-disrupt` stateful pod off a drifted node** (one replica,
+  EBS-backed volume, so the pod can only reschedule in the **same AZ**):
+  1. `kubectl get pod <pod> -o wide` → node; `kubectl get node <node> -L topology.kubernetes.io/zone` → AZ.
+  2. Cordon the old node **and the other old (drifted) nodes in that AZ**, so the pod
+     cannot land on another node that is about to be replaced. Leave them cordoned —
+     drift removes them; uncordoning lets new pods land there and be evicted again.
+  3. `kubectl delete pod <pod>`; the operator recreates it and Karpenter launches a node
+     with the current template. Downtime ≈ graceful-shutdown timeout + start-up.
+  4. Do not use `kubectl drain` (it races the operator) and do not use an operator
+     "restart" command — that restarts the pod in place on the same node.
+- **Diagnosing evictions without `kubectl`.** On EKS the control-plane audit log
+  (CloudWatch log group `/aws/eks/<cluster>/cluster`, streams `kube-apiserver-audit-*`)
+  records every eviction and who made it. Logs Insights query:
+```text
+fields @timestamp, objectRef.namespace, objectRef.name, user.username, responseStatus.code
+| filter @logStream like /kube-apiserver-audit/
+| filter objectRef.resource = "pods" and objectRef.subresource = "eviction"
+| filter user.username like /karpenter/
+| sort @timestamp desc
+```
+  Pair each eviction with the pod `create` a few minutes later
+  (`objectRef.resource = "pods" and verb = "create"`) to measure real downtime. CLI
+  form: `aws-cli` skill (Logs Insights from the CLI).
+
 ### Disabling NAP (Azure-specific procedure)
 NAP won't turn off while it owns nodes. Order matters:
 1. Set `spec.limits.cpu: 0` on **every** NodePool (stops new nodes).
@@ -397,6 +448,11 @@ or DaemonSet requests exceed allowed types. Widen requirements / raise limits.
 - **Migration data-loss trap:** deleting the `karpenter.azure.com` CRDs removes the
   underlying NodeClaims → deletes nodes. Never delete the CRDs during migration.
 
+**Node stuck `Drifted` for days (both):** a `do-not-disrupt` pod or a blocking PDB on a
+single replica, and the NodeClaim has no `terminationGracePeriod` (it was created before
+the NodePool got one). Move the pod by hand (Phase D runbook); check `.spec.terminationGracePeriod`
+on the NodeClaim, not the NodePool.
+
 **Both:** `strict decoding error: unknown field` → CRD vs controller/provider skew
 (upgrade the CRD to match). Won't-deprovision → init state / `do-not-disrupt` / blocking
 PDB / infeasible simulation / a `nodes: 0` budget — use `tools/disruption-blockers.sh`.
@@ -450,6 +506,9 @@ az aks update -n "${CLUSTER_NAME}" -g "${RESOURCE_GROUP}" \
 | (Azure) deleting `karpenter.azure.com` CRDs during migration | removes NodeClaims → deletes nodes | detach Helm labels; never delete CRDs |
 | Force-removing finalizers as routine | skips drain, can orphan VMs | fix the real blocker; finalizer removal is break-glass |
 | Upgrading controller without the CRD chart | `unknown field` / schema skew | CRD first, then controller, per release notes |
+| PDB `maxUnavailable: 0` on a single-replica database | blocks eviction forever; node stuck `Drifted`/expired | 2+ replicas with PDB, or pod `do-not-disrupt` + NodePool TGP |
+| Raising alert `for:` because consolidation evicts the database | hides the next real outage; eviction keeps happening | `karpenter.sh/do-not-disrupt` on the pod |
+| Changing NodePool `terminationGracePeriod` outside a window | template hash changes → every node drifts and is replaced | plan it as a fleet roll; existing NodeClaims keep the old value |
 
 ---
 
@@ -467,6 +526,7 @@ az aks update -n "${CLUSTER_NAME}" -g "${RESOURCE_GROUP}" \
 - [ ] `consolidationPolicy` + `consolidateAfter` set; budgets pace drift/consolidation.
 - [ ] AWS: `karpenter_*` scraped, `cluster_state_synced == 1`. Azure: control-plane `karpenter-events` logs enabled.
 - [ ] Critical workloads have PDBs and/or `do-not-disrupt`; `terminationGracePeriod` set.
+- [ ] Single-replica stateful pods carry `do-not-disrupt` (no PDB on one replica); NodeClaims (not just the NodePool) show the expected TGP; no node `Drifted` for more than a day.
 
 **Doctrine**
 - [ ] No version pinned in prose; behavior verified against karpenter.sh + Microsoft Learn.

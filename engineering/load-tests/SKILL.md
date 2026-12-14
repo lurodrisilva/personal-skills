@@ -1383,6 +1383,79 @@ The schedule itself is the standing approval: record who approved target, rate, 
 
 ---
 
+## Phase F — Running against production
+
+Production runs are rare, signed off and wrapped in a script that refuses more than it allows. Everything in Phases A–E still applies; this phase adds the guard rails that make a production window safe for real customers. Treat the list as the minimum, not a menu.
+
+### F.1 Refuse by default: target flag plus a signed window file
+
+- Production needs an **explicit flag** on the wrapper (`--target production`). An environment variable alone is not enough — it leaks from one shell into the next run.
+- The wrapper also requires a **window file** signed by the system owner, kept out of git:
+
+```bash
+# window-production.env  (chmod 600; one per window)
+APPROVED_BY="<owner>"
+WINDOW_START="2026-12-15T02:00:00-03:00"   # ISO 8601 WITH timezone
+WINDOW_END="2026-12-15T04:00:00-03:00"
+MAX_FACTOR="1"                             # (0, 2]; multiplier of the target rate
+SCENARIOS="login,read_dashboard"           # allowlist for THIS window
+```
+
+- Refuse when: now is outside the window; `now + planned duration + 5 min` passes `WINDOW_END`; the requested factor exceeds `MAX_FACTOR`; a scenario is not in `SCENARIOS` or not in the wrapper's own production allowlist (read-only flows; anything that moves money or sends messages stays out, with the business kill switch on).
+- Refuse heavy profiles in production — **ramp-to-peak, stress, breakpoint** — and allow soak only when the step test of the same window was green. A first soak in production is short (2 h, not 4 h).
+- Without `--apply` the wrapper only **renders** the TestRun and the commands for review. Raising the factor means a new signed window, never an edited one mid-run.
+- Write numbers with a dot. A factor written as `0,5` reaches k6 as a string and becomes `NaN` in the stage targets.
+
+### F.2 Step the load and put brakes on it
+
+Steps, each with a 1-minute ramp: **0.25× for 10 min → 0.5× for 10 min → 1× for 20 min** of the agreed target. A brake that trips at 0.25× is a cheap finding; the same fault at 1× is an incident.
+
+```javascript
+const brake = (threshold) => ({ threshold, abortOnFail: true, delayAbortEval: '60s' });
+
+export const options = {
+  thresholds: {
+    // brakes: abort the run while it is happening
+    server_errors: [brake('rate<0.02')],                       // 5xx + timeouts only
+    http_req_duration: [brake(`p(95)<${2 * SLO_P95_MS}`), `p(95)<${SLO_P95_MS}`],
+    server_errors_count: [brake(`count<${Math.max(100, Math.ceil(PLANNED_REQUESTS * 0.01))}`)],
+    token_missing: [brake('count<50')],
+    dropped_iterations: ['count<10'],
+    checks: ['rate>0.99'],
+    // SLO thresholds without abortOnFail fail the run only at the end
+  },
+};
+```
+
+- **Count only server-side failures in the brakes.** Expected "no work" answers (nothing to approve, empty queue → 404/409 by design) go to a separate counter with no threshold, except in the smoke profile where `count==0` proves the data is right.
+- A rate brake is **cumulative**: after an hour of soak, a total outage takes minutes to push the overall rate past 2 %. Add an **absolute cap** on the count of server errors that scales with the planned duration (`max(100, 1 % of planned requests)`).
+- Brakes are not the only stop. A human stops the run on a P1/P2 alert, a customer complaint, application CPU above ~85 % or database connections above ~80 % of the maximum. The stop command is `kubectl -n <ns> delete testrun <name>` and takes seconds; print it before the run starts.
+
+### F.3 Authentication that survives parallel runners
+
+- Use a **dedicated OAuth client** for the test with **non-rotating refresh tokens**. A typical web client uses rotating refresh tokens with reuse leeway 0: when several VUs or runners refresh the same token, the second refresh is treated as reuse and the identity provider **revokes the whole token family** — the run turns into a 401 storm that looks like an application outage. The wrapper should refuse the web client's ID.
+- Prove the client before the window: refresh twice with the same refresh token; both must return 200.
+- Use synthetic users only. Keep the tokens file `chmod 600`, outside git. After the window, delete the client (revokes every refresh token it issued), delete the tokens file and check the identity provider's log.
+
+### F.4 Credentials, exit codes and cleanup
+
+- Check that the cloud/cluster credentials last until **end of run + ~20 min** (collection and cleanup). Long polls outlive short sessions; when credentials expire mid-run the wrapper loses the ability to delete the TestRun. If the wrapper hits its own deadline, it deletes the TestRun first and collects later — save the runner logs by hand when you see that path.
+- Keep the outcomes apart. A useful contract: `0` ok · `99` threshold failed (including a brake) · `1` error (a runner exited with another code, fewer runners finished than `parallelism` — spot interruption — or stage `error`) · `3` cleanup incomplete, which **wins over 0 and 99** so nobody walks away from a TestRun still generating load. Gate on each runner pod's exit code (§E.1), never on stage `finished`.
+- Delete Secret, ConfigMap and TestRun item by item after collecting logs and `summary.json`; do not use `cleanup: post`.
+
+### F.5 Where the load comes from and who hears about it
+
+- **Runners must not land on production nodes.** Run them in the test namespace on the general pool, never with tolerations for the production taint. Annotate runner pods with `karpenter.sh/do-not-disrupt: "true"` so consolidation does not kill a runner mid-step (spot interruption still can — that is what the "fewer runners than parallelism" exit code catches).
+- **Egress through a shared NAT.** If the cluster leaves through one NAT IP that production also uses, a rate-based rule on the public edge / WAF throttles the whole cluster, not just the test. Read the rate-based rules (limit, window, scope) before choosing the factor, and decide whether the test should hit the edge at all.
+- **Announce** the window in the production-deploy channel ~24 h ahead: when, target, scenarios, what users may notice, the `testid` tag, stop criteria and the stop command. Post the result in the same thread.
+
+### F.6 Operator-version constraints
+
+- **k6-operator < 1.6 has no `.spec.args`**: keep the legacy `arguments` string, and do not upgrade the operator just before a window. `arguments` goes through a shell, so `p(90)` in `--summary-trend-stats` breaks the runner — set trend stats in `options` instead.
+- Do not set `cleanup: post` (it removes runner pods and their exit codes before collection).
+
+---
+
 ## MCP surface
 
 | Server | Use it for | Gate |
@@ -1548,6 +1621,11 @@ bash engineering/load-tests/tools/k6-selftest.sh
 | Judging by averages or max | Averages hide tails; max is noise | p95 / p99 per `name`, plus error rate |
 | Comparing runs with different profiles / images / parallelism | False regressions and false passes | Like-for-like baseline; `k6_guard.py compare` |
 | Plain arrays for large test data | Copied into every VU — memory × VUs | `SharedArray` |
+| Production run started from an env var, without a signed window file | A leftover variable aims the next run at production | Explicit `--target production` flag + window file with approver, start/end, max factor, scenario allowlist (§F.1) |
+| Sharing a rotating-refresh-token web client across runners | Second refresh of the same token revokes the token family; looks like an outage | Dedicated client with non-rotating refresh tokens (§F.3) |
+| Counting expected "no work" responses in the brakes | The brake aborts a healthy run | Separate counter, no threshold outside smoke (§F.2) |
+| Only a rate brake on a long soak | Cumulative rate hides a total outage for minutes | Absolute server-error cap scaled to planned requests (§F.2) |
+| Reporting "cleanup failed" as success or as a threshold failure | Load may still be running and nobody looks | Distinct exit code that wins over 0 and 99 (§F.4) |
 
 ---
 
@@ -1565,6 +1643,7 @@ bash engineering/load-tests/tools/k6-selftest.sh
 - [ ] `k6-operator-doctor.sh` exits 0; NetworkPolicy allows :6565 from the controller; Istio uses native sidecars or ambient mode.
 - [ ] Rendered TestRun reviewed; `parallelism` understood as a split; no `cleanup: post` in CI.
 - [ ] **Human approval recorded for target, peak rate / VUs, duration and time window before any load started.**
+- [ ] Production only: signed window file, explicit target flag, steps 0.25→0.5→1×, brakes with `delayAbortEval`, dedicated non-rotating OAuth client, credentials valid past the end, runners off production nodes, window announced with the stop command (Phase F).
 - [ ] Outputs configured (OpenTelemetry preferred) and `handleSummary` writes `summary.json`.
 - [ ] CI waits on `.status.stage` (`finished` / `error`) and gates on runner exit codes; logs collected with `if: always()` (or equivalent).
 - [ ] Results read in order (load achieved → errors → checks → latency → composition); compared with the baseline; client vs server saturation ruled out.

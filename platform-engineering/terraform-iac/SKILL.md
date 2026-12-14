@@ -435,6 +435,42 @@ terraform apply plan.bin        # applies exactly what was reviewed — no re-pl
 > what review saw — no drift between "what I reviewed" and "what ran". Never
 > `apply -auto-approve` on shared infra; the approval *is* the gate.
 
+**Production gotchas at the apply step:**
+
+- **`-target` is not a fence.** It applies the targeted resource *and everything it
+  depends on* — including changes that were merged to main but never applied. A
+  `-target` on a node pool can also push a pending endpoint CIDR-list change or an
+  OIDC `thumbprint_list` change on the cluster it references. Read every line of
+  the targeted plan; an unexpected line is either a new, reviewed row in the change
+  record or a reason to abort.
+- **Merge is not apply when CI only validates.** If CI runs `init -backend=false` +
+  `validate` (no plan, no state), a green check proves syntax, nothing more, and the
+  merged change sits unapplied until *someone's next apply* drags it in (see the
+  first bullet). Record "applied at <time>, proof <command output>" or "pending
+  apply" on the PR.
+- **Quote every heredoc that holds commands or prose: `<<'EOF'`.** An unquoted
+  `<<EOF` performs command substitution: a PR body or note that mentions
+  `` `terraform apply` `` in backticks *runs* it while the heredoc is being built —
+  a partial apply against a live environment. Prefer `--body-file` / `-F <file>`.
+
+**Temporary access to an IP-allowlisted API endpoint (e.g. EKS public endpoint):**
+
+1. Read your current egress IP (`curl -s https://checkip.amazonaws.com`) and the
+   current list (`aws eks describe-cluster --name <cluster> --query
+   cluster.resourcesVpcConfig.publicAccessCidrs`). An IP outside the list shows up
+   as a client **timeout**, not as 401/403.
+2. PR that *adds* one `"<ip>/32", # operator, window <id>, remove after` line and
+   removes nothing. Removing an existing CIDR cuts other operators and NAT egress
+   (GitOps controllers, CI runners) out of the cluster.
+3. Accept the plan only if it is exactly `~ endpoint_public_access_cidrs` (+1),
+   in place. Apply, then verify with `describe-cluster`. The cluster goes
+   `Updating` for minutes and refuses another config update meanwhile.
+4. Open the closing PR (−1 line) right away and apply it when the window ends.
+5. Never `0.0.0.0/0`; add a variable validation that refuses it and refuses an
+   empty list. Emergency rollback without endpoint access:
+   `aws eks update-cluster-config --name <cluster> --resources-vpc-config
+   publicAccessCidrs=<original,comma,separated,list>`.
+
 ---
 
 ## PHASE E — Testing & the CI gate
@@ -533,6 +569,10 @@ terraform plan -refresh-only -detailed-exitcode -no-color   # exit 2 == drift; o
 | Skipping `validate`/lint/scan/policy in CI | misconfigs + policy violations reach apply | fmt/validate/tflint/tfsec+checkov/OPA as merge-blocking gates |
 | No `prevent_destroy` on stateful resources | a bad plan drops a prod DB | `prevent_destroy` + review every plan for destroys/replaces |
 | Committing to infra before testing the module | broken module ships everywhere it's consumed | `terraform test` / terratest before publishing a module version |
+| Treating `-target` as "only this resource" | it also applies unapplied dependent changes merged to main | read the whole targeted plan; extra lines become reviewed rows or abort |
+| Assuming merge = applied when CI only validates | the change waits for the next unrelated apply | record "applied at" / "pending apply" on the PR |
+| `0.0.0.0/0` or a replaced list to regain endpoint access | opens the API to the internet or cuts other clients out | add one `/32` for a window, roll back to the original list |
+| Unquoted `<<EOF` around text that contains backticks | command substitution executes the quoted command | `<<'EOF'`, or `-F <file>` / `--body-file` |
 
 ---
 

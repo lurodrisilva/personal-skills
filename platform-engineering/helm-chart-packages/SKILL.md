@@ -141,6 +141,25 @@ Common mistakes:
 - Reusing a `version` after a release. Charts are content-addressable in OCI — any byte change requires a new `version`.
 - Releasing `0.x` indefinitely. Once charts have downstream consumers, cut a `1.0.0` to commit to a stable values schema. Schema changes after `1.0.0` are major bumps.
 
+Shared application charts (one chart, many services) add three rules:
+
+- **A version bump restarts every consumer once.** `helm.sh/chart` carries `.Chart.Version` and sits in the pod template labels, so the first deploy of each service on the new version rolls its pods even when nothing else changed. Plan the bump like a restart of every service that adopts it.
+- **Consumers pin the chart revision explicitly** (e.g. a `chart-revision: application-X.Y.Z` input in each service's CI workflow, or `targetRevision` in the GitOps Application). A new values key consumed by an old chart is accepted and **ignored without error**; bump the pin in the same PR that starts using the key, and confirm it in the rendered manifest.
+- **Production refuses floating revisions.** Staging may follow a branch for fast feedback; production resolves only a released tag or digest, never `HEAD`.
+
+When the chart wraps an operator CRD (for example a CloudNativePG `Cluster`), expose the operational passthrough fields as optional values so a service can set them without a chart fork. For CNPG that means at least `inheritedMetadata` (labels/annotations copied to every instance pod, e.g. `karpenter.sh/do-not-disrupt`) and `smartShutdownTimeout`. Render them only when set, so omitting them produces a byte-identical manifest:
+
+```yaml
+spec:
+  {{- with .Values.database.inheritedMetadata }}
+  inheritedMetadata:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- if hasKey .Values.database "smartShutdownTimeout" }}
+  smartShutdownTimeout: {{ .Values.database.smartShutdownTimeout }}
+  {{- end }}
+```
+
 ---
 
 ## 4. `values.yaml` conventions
@@ -929,6 +948,9 @@ Rule: **anything that is not part of the runtime contract of the chart belongs i
 | Using `template` instead of `include` for partials | Cannot pipe (`indent` / `nindent` / `toYaml`) | Default to `include` |
 | Selector + label drift after a chart name rename | `field is immutable` errors on every upgrade | Treat `app.kubernetes.io/name` as a stable contract — never rename. Fork to a new chart instead. |
 | `helm uninstall` to "fix" a stuck release | Deletes user data + secrets | `helm rollback` first; `--cleanup-on-fail` on the failed upgrade |
+| Using a new values key without bumping the consumer's chart pin | Old chart ignores the key silently; the change never happens | Bump the pinned chart revision in the same PR and check the render |
+| Bumping a shared chart version "for free" | `helm.sh/chart` is in the pod template, so every consumer restarts once | Schedule the bump; note the restart in the change record |
+| Hard-coding operator CRD fields or omitting passthroughs | Services fork the chart to set `inheritedMetadata` / shutdown timeouts | Optional passthrough values that render nothing when unset |
 
 ---
 
