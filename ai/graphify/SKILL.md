@@ -269,6 +269,61 @@ The 6 tools exposed: `read_query`, `write_query`, `create_table`, `list_tables`,
 | `converted/` | Office / Workspace → Markdown sidecars |
 | `cache/` | SHA256 incremental cache — do **not** delete casually |
 
+## Keeping a committed graph intact on large repos
+
+Once `graph.json` carries semantic (Pass 3) nodes, treat it as a **source** artifact: no rebuild can regenerate that extraction without paying the LLM again. Three behaviours erode it silently:
+
+- **`graphify update .` drops nodes it does not re-extract.** On a large repo the rebuilt graph can lose hundreds of nodes from files that still exist, not just from deleted files. Forcing the overwrite does not help, and deleting `graph.json` to "start clean" destroys all accumulated semantic extraction.
+- **The auto-rebuild git hooks run detached.** A `post-commit` / `post-checkout` rebuild erodes the working-tree graph with nothing printed to the person committing; the next `git add graphify-out/` publishes the loss. Disable the hooks on clones where the graph is curated and rebuild deliberately.
+- **A merge driver with a size cap skips the union.** `graphify merge-driver` refuses inputs above ~50 MiB. A wrapper that sends its stderr to `/dev/null` keeps going with the eroded rebuild and exits 0. Minify before merging and check the node delta yourself.
+
+### Recipe — rebuild by union, never by replacement
+
+```bash
+# 0. Pre-flight: an LFS pointer is ~130 bytes; pull the real file first.
+[ "$(wc -c < graphify-out/graph.json)" -lt 1024 ] && git lfs pull
+cp graphify-out/graph.json /tmp/graph.before.json     # 1. keep the previous graph
+graphify update .                                       # 2. rebuild (code pass)
+python3 - <<'PY'                                        # 3. union: rebuilt wins on conflict
+import json
+a = json.load(open("/tmp/graph.before.json"))
+b = json.load(open("graphify-out/graph.json"))
+nodes = {n["id"]: n for n in a["nodes"]}
+nodes.update({n["id"]: n for n in b["nodes"]})
+key = lambda e: (e["source"], e["target"], e.get("relation"))
+edges_key = "links" if "links" in b else "edges"
+links = {key(e): e for e in a.get(edges_key, [])}
+links.update({key(e): e for e in b.get(edges_key, [])})
+hyper, seen = [], set()
+for h in a.get("graph", {}).get("hyperedges", []) + b.get("graph", {}).get("hyperedges", []):
+    k = json.dumps(h, sort_keys=True)
+    if k not in seen:
+        seen.add(k); hyper.append(h)
+out = dict(b, nodes=list(nodes.values()))
+out[edges_key] = list(links.values())
+out.setdefault("graph", {})["hyperedges"] = hyper
+lost = {n["id"] for n in a["nodes"]} - set(nodes)
+assert not lost, f"lost {len(lost)} ids"
+print(f"nodes {len(a['nodes'])} -> {len(nodes)} (+{len(nodes) - len(a['nodes'])})")
+json.dump(out, open("graphify-out/graph.json", "w"), separators=(",", ":"), ensure_ascii=False)
+PY
+# 4. The report and labels that `update` wrote describe the rebuild BEFORE the union.
+git checkout HEAD -- graphify-out/GRAPH_REPORT.md graphify-out/.graphify_labels.json
+```
+
+- Gate on the printed delta: `+N / -0`. A drop means something went wrong; read which IDs changed before committing.
+- Remove stale nodes with `.graphifyignore` and time, never with a rebuild from zero.
+- If you regenerate the report (`graphify cluster-only .`), re-minify afterwards: it rewrites `graph.json` pretty-printed and leaves a backup directory behind.
+- Commit the graph as a separate, last commit of the PR; if the base branch moved, redo it rather than resolving a conflict by hand.
+
+### Federated (multi-repo) graphs are derived — rebuild them, don't union them
+
+- Build from each repository's **main-branch** graph, never from local working trees or feature branches: `git show origin/main:graphify-out/graph.json` (pipe through `git lfs smudge` if the file is in LFS, because `git show` returns the pointer) or `gh api -H "Accept: application/vnd.github.raw" "repos/<org>/<repo>/contents/graphify-out/graph.json?ref=main"`.
+- Merge with `graphify merge-graphs <own-graph> <origin-graphs...> --out graphify-out/federated-graph.json`. Do not use `merge-graphs` for a single repo's graph (it namespaces and re-keys IDs) and do not use `merge-driver` for the federated one (a union keeps nodes the origins no longer have).
+- A worktree with partial clones yields a partial federated graph. If any origin fails to download, do not commit.
+- Check the result: node count close to the sum of origins, and file size (`wc -c`). The GitHub hard limit is 100 MiB per blob; move large graphs to **Git LFS** (`.gitattributes` `filter=lfs`) and confirm with `git lfs ls-files`.
+- Testing the recipe on a copy of the repo re-keys IDs; the composition diff is only meaningful in the real checkout.
+
 ## Anti-patterns
 
 | Anti-pattern | Why it's wrong | Do instead |
@@ -282,6 +337,9 @@ The 6 tools exposed: `read_query`, `write_query`, `create_table`, `list_tables`,
 | Conflating Graphify storage with the Docker SQLite MCP server | Graphify has no SQL DB; its store is `graph.json` | Keep the NetworkX graph and the optional `mcp/sqlite` server separate |
 | Assuming code is sent to an LLM | Code is tree-sitter-parsed locally (no API/token cost) | Reserve LLM/API keys for docs+media (Pass 3 / `graphify extract`) |
 | Using `mcp/sqlite-mcp-server` image | That image is broken | Use `mcp/sqlite:latest` |
+| Committing `graph.json` straight after `graphify update .` | The rebuild drops nodes it did not re-extract, including semantic nodes of live files | Union with the previous graph and gate on `+N / -0` |
+| Deleting `graph.json` to force a clean rebuild | Semantic extraction is lost and costs LLM calls to regain | Purge stale nodes with `.graphifyignore` |
+| Building a federated graph from local clones | Publishes work-in-progress and partial origins | `merge-graphs` over each repo's main-branch graph |
 
 ## Verification checklist
 
@@ -294,4 +352,6 @@ The 6 tools exposed: `read_query`, `write_query`, `create_table`, `list_tables`,
 - [ ] Any architectural claim cites `EXTRACTED`/high-`INFERRED` edges, not `AMBIGUOUS` ones.
 - [ ] For headless/CI: correct `--backend` and matching API-key env var set; code stays local.
 - [ ] If serving over MCP: `python -m graphify.serve graphify-out/graph.json` exposes the 7 graph tools.
+- [ ] After any rebuild: node delta printed and non-negative; report/labels restored or regenerated after the union; file minified.
+- [ ] Large graph files tracked by Git LFS; federated graph built only from main-branch origins.
 - [ ] If using the Docker SQLite companion: `mcp/sqlite` image (not the broken one), `mcp-sqlite` volume at `/mcp/db.sqlite`, treated as separate from `graph.json`.

@@ -263,6 +263,79 @@ containers:
 or availability risk) and is the default reach for simple rules; Gatekeeper/Kyverno
 for richer logic. **Mutation runs before validation.**
 
+### E.2.1 Isolating a dedicated node pool — both directions
+
+A common pattern isolates production (or PCI, or tenant) workloads on a dedicated node
+pool with a label and a `NoSchedule` taint, plus admission policies bound to the
+production namespaces ("pods here must select and tolerate the dedicated nodes, pin
+images by digest, not use the default service account"). That covers only **inbound**:
+a namespace-bound policy never sees pods created elsewhere. A pod in any other namespace
+can still land on the dedicated nodes by:
+
+- tolerating the dedicated taint key, or
+- **tolerating everything** — a toleration with an empty `key` and `operator: Exists`
+  (common in DaemonSets and copied into charts), or
+- selecting the dedicated label in `nodeSelector` / node affinity.
+
+Close it with an **outbound** policy bound to every namespace *except* an allowlist (the
+production namespaces plus the agents that must run on every node: log/trace collectors,
+`kube-system` DaemonSets). Inventory the live tolerations first so the allowlist is real.
+
+```yaml
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: dedicated-pool-outbound }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: not-being-deleted
+      expression: "!has(object.metadata.deletionTimestamp)"
+  validations:
+    - expression: "!object.spec.?tolerations.orValue([]).exists(t, t.?key.orValue('') == 'dedicated')"
+      message: "only allowlisted namespaces may tolerate the dedicated taint"
+    - expression: "!object.spec.?tolerations.orValue([]).exists(t, t.?key.orValue('') == '' && t.?operator.orValue('') == 'Exists')"
+      message: "tolerate-all (empty key + operator Exists) would land on dedicated nodes"
+    - expression: "!('dedicated' in object.spec.?nodeSelector.orValue({}))"
+      message: "only allowlisted namespaces may select dedicated nodes"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: dedicated-pool-outbound }
+spec:
+  policyName: dedicated-pool-outbound
+  validationActions: ["Warn", "Audit"]     # Deny only after reading the audit log (below)
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: ["prod-a", "prod-b", "observability", "kube-system"]
+```
+
+Extend the validations to `requiredDuringScheduling` node affinity on the dedicated label
+if your charts use it. Rollout:
+
+1. Validate the CEL in a throwaway cluster (kind) with positive and negative pods, then
+   `kubectl apply --dry-run=server` the real workloads against it.
+2. Ship with `["Warn", "Audit"]`. Read the audit log annotation
+   `validation.policy.admission.k8s.io/validation_failure` for **N days** (a week covers
+   CronJobs and weekly rollouts); every hit is either an allowlist entry or a chart fix.
+3. Switch to `["Deny"]` only after N days with no unexpected warning. The rollback is the
+   one-line change back to `Warn`.
+4. Add a detection alert for anything that slipped through: a pod outside the allowlist
+   running on a node with the dedicated label (`kube_pod_info` joined to
+   `kube_node_labels`; kube-state-metrics must expose that node label via
+   `metricLabelsAllowlist`).
+
+The same check applies to the inbound bindings: a policy left in `Warn`/`Audit` past its
+target date is a report, not a control.
+
 ### E.3 Policy-as-code in CI
 Catch violations at **PR time**, not deploy time: `conftest` (Rego on manifests),
 `kubescape` (CIS/NSA/MITRE frameworks on manifests + cluster), Checkov. This is
@@ -403,6 +476,8 @@ kubescape multi-framework). Each layer assumes the previous one can be bypassed.
 | seccomp/caps left default (unconfined) | broad syscall + capability surface | `seccompProfile: RuntimeDefault`, drop `ALL` caps |
 | Runtime detection as the *only* layer | first real defense is the last line | shift-left + admission-time **block**, runtime as backstop |
 | Pinning a K8s minor or tool version as "current" | rots; false confidence | state behavior; verify against the live cluster + CIS Benchmark |
+| Isolating a node pool with namespace-bound policies only | pods from other namespaces tolerate the taint (or tolerate everything) and land on the dedicated nodes | outbound policy for all namespaces except an allowlist (§E.2.1) |
+| Flipping a new admission policy straight to `Deny` | breaks DaemonSets and CronJobs you did not inventory | `Warn`+`Audit` first, read N days of audit-log warnings, then `Deny` |
 
 ---
 
@@ -420,6 +495,7 @@ kubescape multi-framework). Each layer assumes the previous one can be bypassed.
 
 **Supply chain**
 - [ ] Images scanned + SBOM; signed (Cosign) + SLSA attested; verified at admission; digest-pinned; CI policy-as-code gate.
+- [ ] Dedicated node pools are guarded in both directions (inbound per namespace, outbound with an allowlist); no binding left in `Warn`/`Audit` past its `Deny` date.
 
 **Network**
 - [ ] Default-deny ingress **and** egress per namespace; egress/DNS scoped; mesh mTLS where in-transit encryption / L7 authz is needed.

@@ -412,6 +412,41 @@ aws --profile bebet-billing s3 ls
 AWS_ENDPOINT_URL=http://localhost:4566 aws s3 mb s3://test-bucket
 ```
 
+### Gotcha — stale static keys beat `AWS_PROFILE` after `aws sso login`
+
+`aws sso login` refreshes the SSO token cache, but if the shell still exports `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_SESSION_TOKEN` from an earlier `assume-role` or pasted STS trio, those win over `AWS_PROFILE` (rule 3). Symptoms: `ExpiredToken`, or a valid call against the **wrong account**. Check and strip them per command instead of hunting through the shell:
+
+```bash
+env | grep -E '^AWS_(ACCESS_KEY_ID|SECRET_ACCESS_KEY|SESSION_TOKEN)=' | cut -d= -f1   # names only
+env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
+  AWS_PROFILE=my-sso-profile aws sts get-caller-identity
+```
+
+For long-running jobs (a load test, a backup poll) check how long the credentials last before starting: `aws configure export-credentials --profile <p> --format process` prints an `Expiration`. Credentials that expire mid-run break the cleanup step, not just the main command.
+
+### Logs Insights from the CLI — EKS audit log
+
+When `kubectl` is unavailable (endpoint allowlist, expired kubeconfig) the control-plane audit log still answers "who evicted / deleted / created this pod". It lives in log group `/aws/eks/<cluster>/cluster`, streams `kube-apiserver-audit-*` (audit logging must be enabled on the cluster).
+
+```bash
+# Epoch seconds. GNU date (Linux) and BSD date (macOS) differ:
+START=$(date -d '-48 hours' +%s 2>/dev/null || date -v-48H +%s)
+END=$(date +%s)
+
+QID=$(aws logs start-query \
+  --log-group-name /aws/eks/<cluster>/cluster \
+  --start-time "$START" --end-time "$END" \
+  --query-string 'fields @timestamp, objectRef.namespace, objectRef.name, user.username, responseStatus.code
+    | filter @logStream like /kube-apiserver-audit/
+    | filter objectRef.resource = "pods" and objectRef.subresource = "eviction"
+    | sort @timestamp desc | limit 100' \
+  --query queryId --output text)
+
+sleep 5; aws logs get-query-results --query-id "$QID"   # repeat until status is Complete
+```
+
+Variations: pod recreation = `objectRef.resource = "pods" and verb = "create"`; admission-policy warnings = `filter ispresent(annotations.validation.policy.admission.k8s.io/validation_failure)`. `--start-time` / `--end-time` take epoch **seconds**.
+
 ---
 
 ## CI / CD POSTURE — GITHUB ACTIONS REFERENCE
@@ -607,6 +642,8 @@ CI scripts should `set -euo pipefail` and treat anything non-zero as terminal **
 | Auto-pagination disabled (`--no-paginate`) "to avoid memory" | actually misses 99% of results | re-enable; use `--page-size` if memory matters |
 | `aws ec2 describe-instances --query` that re-derives `Tags[?Key==…].Value` for every column | unreadable | extract to JMESPath let-bindings or to `jq` |
 | Using v1 (`pip install awscli`) for new work | EOL 2026-05-01 | install v2 binary |
+| Running `aws sso login` and trusting `AWS_PROFILE` while old `AWS_ACCESS_KEY_ID`/`AWS_SESSION_TOKEN` are exported | env-var keys outrank the profile → expired token or wrong account | `env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN AWS_PROFILE=x aws …` |
+| `date -d` in a script that also runs on macOS | BSD `date` has no `-d`; the epoch comes out empty | `date -d … 2>/dev/null \|\| date -v…` or compute in Python |
 
 ---
 

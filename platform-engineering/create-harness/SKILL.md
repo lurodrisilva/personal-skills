@@ -410,12 +410,8 @@ This fulfills the requirement that creating the harness updates every repo's gra
 
 - `graphify` on PATH (`uv tool install graphifyy`).
 - `ANTHROPIC_API_KEY` exported in the env if you want semantic doc extraction (code graphing via tree-sitter is free and local; never put the key in the repo).
-- Install the graphify git hooks per clone so commits keep graphs fresh and the merge driver avoids conflict markers in `graph.json`:
-
-```bash
-for d in workspace/*/; do (cd "$d" && graphify hook install 2>/dev/null || true); done
-graphify hook install 2>/dev/null || true
-```
+- Do **not** rely on the graphify auto-rebuild git hooks (`post-commit` / `post-checkout`) in curated clones. They rebuild detached, print nothing, and erode semantic nodes; the next `git add graphify-out/` publishes the loss. If they are installed, disable them (rename the hook files) and rebuild deliberately with `harness graph`.
+- Configure the `graph.json` merge driver yourself in each clone (`.gitattributes` line `graphify-out/graph.json merge=graphify` **and** the driver in the local git config). Without both halves git resolves a conflict by picking one side and the other side's nodes disappear.
 
 Then build/refresh every graph and the federated root graph in one shot:
 
@@ -431,6 +427,24 @@ graphify query "list the repos in this harness" --graph graphify-out/federated-g
 
 Commit the shareable graph artifacts (`graph.json`, `federated-graph.json`, `GRAPH_REPORT.md`) with the harness; the machine-local ones (`cache/`, `manifest.json`, `.graphify_root`) are already gitignored.
 
+Rules `harness graph` must follow (see the `graphify` skill, "Keeping a committed graph intact on large repos", for the full recipe):
+
+- **Per-repo graphs are sources: union, never replace.** Copy `graph.json` before `graphify update .`, union the rebuild with the previous graph (nodes by `id`, rebuilt wins; links by `(source, target, relation)`; dedupe hyperedges), minify, and print the node delta. Restore `GRAPH_REPORT.md` / labels after the union, because `update` wrote them for the eroded rebuild.
+- **The federated graph is derived: rebuild it.** Feed `graphify merge-graphs` with each repo's main-branch graph (`git show origin/main:graphify-out/graph.json`), never with a feature branch or a dirty clone, which would publish someone's work in progress as main.
+- **Do not run it in a worktree whose workspace has partial clones**; the federated graph comes out with only the repos that happen to be there.
+- Large graphs go to **Git LFS**. A merge driver with a ~50 MiB cap skips the union silently, so check the delta even when the command exits 0.
+
+## Step 5 — Operating rules for agent-written changes
+
+These rules come from running a harness day to day. Put them in `AGENTS.md` so every session follows them.
+
+- **Post-execution routine.** Any task that changed code in a repo ends with that repo's graph refreshed by the union recipe above and, at the root, `harness graph`. No evidence of these commands means the task is not done.
+- **Vendored external skills.** A skill pulled from another repository with `npx skills add` keeps a minimal entry in the lock file (source, ref, hash). `npx skills add` may rewrite the whole lock to a newer version of every skill; review the lock diff and keep only the entry you meant to change. Never edit the vendored skill in place; extend it with a local skill instead.
+- **Independent reviewer, own worktree.** The reviewer reads the change from a separate worktree created at the exact commit (`git worktree add <scratch>/revN <sha>`). It never runs `git checkout` inside the executor's worktree: a detached checkout there orphans the executor's next commit. The review cites the SHA it approved.
+- **Merge only what was approved.** `gh pr merge <N> --squash --match-head-commit <approved-sha>`. A commit pushed after the approval is a new review. Never `--admin`.
+- **Check the squash message.** `git log -1 --format=%B --output=/tmp/msg <sha>` then `grep -nE '^\s*[0-9]+\s{2,}\S' /tmp/msg`. A hit means a `cat -n`-style line number leaked into the commit body.
+- **Write files without line numbers.** Some tool wrappers prefix line numbers when output is redirected (`cat file > other`, `$(cat file)`, heredocs built from a viewer's output). Write files with an editor tool, a quoted heredoc (`<<'EOF'`), or a short script, pass commit and PR bodies with `git commit -F <file>` / `gh pr create --body-file <file>`, and confirm with `od -c | head` when in doubt.
+
 ## Verification checklist (evidence before declaring done)
 
 Run each and confirm the output — do not claim success without it:
@@ -442,6 +456,7 @@ Run each and confirm the output — do not claim success without it:
 - [ ] `ls workspace/` → every contemplated repo (with a URL) is cloned.
 - [ ] `ls graphify-out/federated-graph.json` exists and `graphify query ... --graph graphify-out/federated-graph.json` returns results.
 - [ ] Re-running `./bin/harness sync` is idempotent (no errors, no duplicate symlinks).
+- [ ] `harness graph` printed a non-negative node delta per repo; federated graph built from main-branch origins; large graphs in Git LFS (`git lfs ls-files`).
 
 ## Anti-patterns
 
@@ -453,6 +468,9 @@ Run each and confirm the output — do not claim success without it:
 | Committing secrets / PII into `mcp/servers.json` or the vault | Leaks credentials and customer data | Use `${ENV_VAR}` placeholders and `*.local.json` (gitignored); vault holds rules/architecture, not customer data |
 | Running `harness graph` before cloning repos | Needs ≥2 graphs; fails or produces a stale federated graph | Clone in Step 2 first, then `./bin/harness graph` |
 | Putting the `ANTHROPIC_API_KEY` in the repo for graphify | Secret leak | Export it in the env only |
+| Committing `graph.json` straight after `graphify update .` | The rebuild drops nodes it did not re-extract | Union with the previous graph; commit only on `+N / -0` |
+| Reviewer checking out the executor's worktree | Orphans the executor's next commit | `git worktree add <scratch>/revN <sha>` for every review |
+| `gh pr merge` without `--match-head-commit` | Merges whatever head exists now, approved or not | Pin the approved SHA |
 
 ## Quick reference
 
