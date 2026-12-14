@@ -100,18 +100,26 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 
 ### AI
 
+- [bedrock-python](skills/ai/bedrock-python.md)
 - [graphify](skills/ai/graphify.md)
 - [hermes-agent](skills/ai/hermes-agent.md)
 - [kapso-whatsapp](skills/ai/kapso-whatsapp.md)
+- [langgraph-agent](skills/ai/langgraph-agent.md)
+- [obsidian-brain](skills/ai/obsidian-brain.md)
 - [supermemory](skills/ai/supermemory.md)
 
 ### Engineering
 
 - [create-makefiles](skills/engineering/create-makefiles.md)
+- [docker-compose](skills/engineering/docker-compose.md)
 - [dockerfile-instructions](skills/engineering/dockerfile-instructions.md)
 - [dotnet-hex-clean](skills/engineering/dotnet-hex-clean.md)
+- [fastapi-patterns](skills/engineering/fastapi-patterns.md)
 - [golang-hex-clean](skills/engineering/golang-hex-clean.md)
 - [load-tests](skills/engineering/load-tests.md)
+- [mui-react-modern](skills/engineering/mui-react-modern.md)
+- [pydantic-patterns](skills/engineering/pydantic-patterns.md)
+- [python-hex-clean](skills/engineering/python-hex-clean.md)
 
 ### File exchange
 
@@ -166,4 +174,5 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 ### Security
 
 - [1password](skills/security/1password.md)
+- [external-secrets-operator](skills/security/external-secrets-operator.md)
 - [kubernetes-security](skills/security/kubernetes-security.md)

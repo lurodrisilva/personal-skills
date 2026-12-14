@@ -1,0 +1,4 @@
+interface:
+  display_name: "MUI React Modern"
+  short_description: "Modern MUI React best practices"
+  default_prompt: "Use $mui-react-modern to implement or review a Material UI React interface with current best practices, without assuming a specific agent tool."

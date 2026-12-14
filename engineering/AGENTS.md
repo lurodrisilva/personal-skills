@@ -13,10 +13,15 @@ None at this level — all content lives in subdirectories.
 | Directory | Purpose |
 |-----------|---------|
 | `create-makefiles/` | GNU Make best-practices skill — safe shell defaults, self-documenting help, per-language templates (see `create-makefiles/AGENTS.md`) |
+| `docker-compose/` | Docker Compose local development — multi-service orchestration, healthchecks, profiles, volumes, networking (see `docker-compose/AGENTS.md`) |
 | `dockerfile-instructions/` | Dockerfile authoring — multi-stage, BuildKit, multi-arch, per-language templates (see `dockerfile-instructions/AGENTS.md`) |
 | `dotnet-hex-clean/` | .NET Clean Architecture (Ardalis template) — aggregates, FastEndpoints, EF Core (see `dotnet-hex-clean/AGENTS.md`) |
+| `fastapi-patterns/` | Advanced FastAPI patterns — DI, middleware, background tasks, WebSockets, lifespan, exception handlers, testing (see `fastapi-patterns/AGENTS.md`) |
 | `golang-hex-clean/` | Go Hexagonal / Clean Architecture — aggregates, ports/adapters, idiomatic Go (see `golang-hex-clean/AGENTS.md`) |
 | `load-tests/` | Performance / load testing with Grafana k6 v2 executed on Kubernetes by the k6-operator — strategy, scripting, `TestRun`, results, CI; ships `tools/` (doctor, `k6_guard.py`, `k6-guard` MCP server, selftest) and 5 `k6-*` subagents (see `load-tests/AGENTS.md`) |
+| `mui-react-modern/` | Modern Material UI / MUI for React — theming, CSS variables, slots, Grid, Data Grid, migrations (see `mui-react-modern/AGENTS.md`) |
+| `pydantic-patterns/` | Pydantic v2 — validators, discriminated unions, custom types, serialization, v1 migration (see `pydantic-patterns/AGENTS.md`) |
+| `python-hex-clean/` | Python Hexagonal / Clean Architecture with FastAPI — aggregates, CQRS use cases, ports/adapters, idiomatic Python (see `python-hex-clean/AGENTS.md`) |
 
 ## For AI Agents
 
