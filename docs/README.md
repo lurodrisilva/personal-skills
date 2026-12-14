@@ -124,7 +124,9 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 ### Operations
 
 - [agentic-k8s-ops](skills/operations/agentic-k8s-ops.md)
+- [alert-triage](skills/operations/alert-triage.md)
 - [azure-sre-agent](skills/operations/azure-sre-agent.md)
+- [cloudnative-pg-operations](skills/operations/cloudnative-pg-operations.md)
 - [gitops-argocd](skills/operations/gitops-argocd.md)
 - [karpenter-operations](skills/operations/karpenter-operations.md)
 - [kubernetes-finops](skills/operations/kubernetes-finops.md)
@@ -155,6 +157,7 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 - [kusto-kql-api](skills/platform-engineering/kusto-kql-api.md)
 - [opencost](skills/platform-engineering/opencost.md)
 - [platform-architect](skills/platform-engineering/platform-architect.md)
+- [shared-infra-change-control](skills/platform-engineering/shared-infra-change-control.md)
 - [terraform-iac](skills/platform-engineering/terraform-iac.md)
 - [vercel](skills/platform-engineering/vercel.md)
 - [vercel-git-cicd](skills/platform-engineering/vercel-git-cicd.md)
