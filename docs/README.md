@@ -34,11 +34,12 @@ npx skills add lurodrisilva/personal-skills --full-depth --list
 npx skills add lurodrisilva/personal-skills --full-depth --skill <skill-name> -g -a claude-code -y
 ```
 
-`<skill-name>` is the `name:` in the skill's frontmatter. It matches the directory name except for these three:
+`<skill-name>` is the `name:` in the skill's frontmatter. It matches the directory name except for these four:
 
 | Directory | Skill name |
 |-----------|------------|
 | `engineering/dotnet-hex-clean` | `dotnet-clean-arch` |
+| `platform-engineering/auth0-envoy-authZ-authN` | `auth0-envoy-authz-authn` |
 | `platform-engineering/auth0-kong-authZ-authN` | `auth0-kong-authz-authn` |
 | `platform-engineering/azure-pg-flex` | `azure-pg-flex-observability` |
 
@@ -156,6 +157,7 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 ### Platform engineering
 
 - [addons-and-building-blocks](skills/platform-engineering/addons-and-building-blocks.md)
+- [auth0-envoy-authZ-authN](skills/platform-engineering/auth0-envoy-authZ-authN.md)
 - [auth0-kong-authZ-authN](skills/platform-engineering/auth0-kong-authZ-authN.md)
 - [aws-cli](skills/platform-engineering/aws-cli.md)
 - [aws-finops](skills/platform-engineering/aws-finops.md)

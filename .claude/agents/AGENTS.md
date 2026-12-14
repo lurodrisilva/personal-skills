@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-28 | Updated: 2026-12-13 | DEEPINIT: 2026-12-13 -->
+<!-- Generated: 2026-06-28 | Updated: 2026-12-14 | DEEPINIT: 2026-12-14 -->
 
 # agents
 
@@ -37,6 +37,7 @@ skill's "Subagent Orchestration" table:
 - **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
 - **k3s team** → `platform-engineering/k3s/SKILL.md`
 - **Hostinger team** → `platform-engineering/hostinger/SKILL.md`
+- **Auth0-Envoy team** → `platform-engineering/auth0-envoy-authZ-authN/SKILL.md`
 
 ## Key Files
 | File | Team | Description |
@@ -186,6 +187,10 @@ skill's "Subagent Orchestration" table:
 | `hostinger-hosting-deployer.md` | hostinger | Phase D — `hosting`, `wordpress`, `up` / `link` / `unlink` with `.hostinger/site.json`, `preview` exposure, mail; hands CI to `github-actions` |
 | `hostinger-billing-guard.md` | hostinger | Phase E — catalog, orders, subscriptions, payment methods; the money gate for purchase / renew / register / transfer; never retries a 202; rate-limit budget; uses `hostinger-api-probe.sh` |
 | `hostinger-mcp-api-integrator.md` | hostinger | Phase F — REST API (Bearer, 429, 202, pagination), SDKs, hosted vs local MCP, read-only allow-list; owns `scan-config`, `mcp-allowlist`, `hostinger_mcp_server.py`; shares `hostinger-api-probe.sh` with the billing guard |
+| `auth0-envoy-edge-jwt.md` | auth0-envoy | ENVOY GATEWAY SIDE + USER FLOWS — SecurityPolicy `jwt` (issuer with trailing slash, audiences, remoteJWKS, claimToHeaders), `authorization` deny-by-default, `cors` on the same policy, precedence, `oidc`, SPA + PKCE; owns `auth0_envoy_guard.py lint-policy` and `probe` |
+| `auth0-envoy-service-to-service.md` | auth0-envoy | SERVICE-TO-SERVICE — one M2M client per caller, audience per API, minimum scopes, token caching and renewal before `exp`, M2M-only internal routes, east-west bypass closed and probed |
+| `auth0-envoy-tenant-as-code.md` | auth0-envoy | AUTH0 SIDE + TEST FIXTURES — Terraform `auth0/auth0`, APIs and client grants, namespaced Actions claims, refresh-token rotation (dedicated client for load tests), password-grant fixtures and bot detection, Auth0 MCP server read-only |
+| `auth0-envoy-troubleshooter.md` | auth0-envoy | DEBUGGING + TESTING — read-only; 401 vs 403 vs CORS-masked 401, issuer slash, wrong audience / opaque token, policy not attached, negative matrix; drives `auth0_envoy_guard.py` and the `auth0-envoy-guard` MCP server |
 
 ## Subdirectories
 None.
@@ -253,7 +258,10 @@ None.
   domains-dns-engineer reviews DNS diffs → hosting-deployer ships sites →
   billing-guard gates anything that spends money → mcp-api-integrator owns the
   API and MCP surface; every mutating command is classified with
-  `hostinger_guard.py classify` first, and billing-guard approves spend).
+  `hostinger_guard.py classify` first, and billing-guard approves spend; auth0-envoy:
+  tenant-as-code shapes the tenant and the token → edge-jwt writes the SecurityPolicy →
+  service-to-service wires M2M callers and closes the east-west bypass, and
+  troubleshooter is cross-cutting and read-only, running the negative matrix before done).
 - These agents are **repo-scoped** (see `../AGENTS.md`). If you add an agent, also
   add it to the owning skill's Subagent Orchestration table and that skill dir's
   `AGENTS.md` "Companion Subagents" section; if you rename one, update both sides.
@@ -370,6 +378,10 @@ None.
   no spend or destructive command without explicit human approval + never retry a
   202 + credential pre-check and timeout on every API command + read-only MCP
   allow-list + read-only inspection / gated, human-approved changes).
+- `../../platform-engineering/auth0-envoy-authZ-authN/SKILL.md` — the contract the Auth0-Envoy
+  team reads first and enforces (issuer copied from discovery + audience per API + deny by
+  default + cors on the same policy + one M2M client per caller with cached tokens + east-west
+  closed + tokens and secrets never printed + tenant changes through Terraform, human-approved).
 
 ### External
 - Claude Code subagent runtime (loads `tools` / `model` from frontmatter).
