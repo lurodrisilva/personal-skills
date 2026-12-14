@@ -22,6 +22,7 @@ None at this level — all content lives in subdirectories.
 |-----------|---------|
 | `kubernetes-security/` | Securing/hardening Kubernetes — 4Cs threat model, cluster/etcd/kubelet hardening, secrets, least-privilege RBAC, workload hardening (PSA/securityContext), supply-chain & admission policy, zero-trust microsegmentation, runtime threat detection; ships read-only `tools/` audit scripts + a 5-agent security team in `../.claude/agents/` (see `kubernetes-security/AGENTS.md`) |
 | `1password/` | 1Password as the secrets manager for local Claude Code / coding-agent sessions — the model never sees a value: `op://` references, `op run` / `op inject`, Environments + mounted `.env`, plugin and MCP wiring, SSH agent + commit signing, service accounts / Connect / Credential Broker; ships value-free `tools/` (a stdlib `op` wrapper, the `1password-guard` MCP server, audit scripts, offline self-test) + a 5-agent team in `../.claude/agents/` (see `1password/AGENTS.md`) |
+| `external-secrets-operator/` | External Secrets Operator + AWS Secrets Manager — secret path, Pod Identity/IRSA, rotation with force-sync + restart, creation/deletion policies, traps (see `external-secrets-operator/AGENTS.md`) |
 
 ## For AI Agents
 
