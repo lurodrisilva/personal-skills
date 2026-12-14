@@ -469,6 +469,14 @@ After this, `.Values.pgauth.username` in the parent equals `.Values.postgresql.a
 
 Hidden rule: **subchart templates cannot reach into parent `.Values`** except via `global` and `import-values`. Do not work around this with `tpl` hacks; use globals.
 
+**`null` in a wrapper chart's own `values.yaml` does not remove a subchart default.** Helm deletes a key set to `null` only when the null comes from user-supplied values (`-f`, `--set`); a `null` written in the parent chart's `values.yaml` under the subchart key is coalesced away and the subchart default survives. To neutralize a default from a wrapper, override it with a neutral value the subchart template treats as "off" (`0`, `[]`, `""`, `{}`), then prove it in the render:
+
+```bash
+helm template t . | yq 'select(.kind == "ConfigMap") | .data' | grep -n '<key>'   # must be gone / neutral
+```
+
+Read the subchart template before choosing the value: some keys mean "off" at `0` (an OpenTelemetry Collector `memory_limiter` uses `limit_percentage` only when `limit_mib` is `0`; any `limit_mib > 0` wins), others need the key absent.
+
 ---
 
 ## 10. Library charts

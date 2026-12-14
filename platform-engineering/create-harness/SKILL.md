@@ -445,6 +445,31 @@ These rules come from running a harness day to day. Put them in `AGENTS.md` so e
 - **Check the squash message.** `git log -1 --format=%B --output=/tmp/msg <sha>` then `grep -nE '^\s*[0-9]+\s{2,}\S' /tmp/msg`. A hit means a `cat -n`-style line number leaked into the commit body.
 - **Write files without line numbers.** Some tool wrappers prefix line numbers when output is redirected (`cat file > other`, `$(cat file)`, heredocs built from a viewer's output). Write files with an editor tool, a quoted heredoc (`<<'EOF'`), or a short script, pass commit and PR bodies with `git commit -F <file>` / `gh pr create --body-file <file>`, and confirm with `od -c | head` when in doubt.
 
+## Step 6 (optional) — A closed delivery loop on top of the harness
+
+Once the harness gates exist (one-way merge command, independent review file, staging lock, read-only watchers), you can let a lead session drive a deliverable end to end without stopping to ask: intake → spec → plan → execute → review → merge → deploy to staging → end-to-end validation → evidence → next round. Encode it as a project skill; orchestrate it with oh-my-claudecode (`autopilot` or `ralph` for the outer loop, `plan`/`ralplan`, `team`, `verify`).
+
+| Stage | Who | Output (a file, never only a chat message) |
+|---|---|---|
+| 0. Frame | Lead | Spec with **numbered, testable acceptance criteria** from whatever the source is (issue, spec, incident, free text via `deep-interview`) |
+| 1. State | Lead | Ledger file: every decision, round, PR, SHA, failure and lesson, UTC-dated. After compaction or a rate limit, resume from the ledger + PR list + OMC state, and re-dispatch only what did not finish |
+| 2. Plan | planner → architect → critic (strongest model) | Plan that cites evidence from the code on `origin/main`, the real staging environment (read-only CLI, metrics, logs, DB reads) and the business rules; test-data plan; merge order; new feature flags born **off**; cost/performance baseline to compare against. Gate: critic `APPROVE` |
+| 3. Test data | Lead | Accounts per role and fixtures recorded in a gitignored `*.local.json` / per-delivery file, created only through the harness's audited paths |
+| 4. Execute | `team` executors | One PR per repo per round; tests green locally; sync with main before each push. Reviewer in its own worktree writes the review file the merge gate reads (verdict + exact `HEAD` SHA). Merge only through the harness command |
+| 5. Validate | watchers + tester (cheaper model) | Per merged repo: a deploy watcher (CI run, GitOps sync, running image = merged SHA, restarts, logs, cloud alarms). Then an e2e tester: one line per acceptance criterion `PASS / FAIL / NOT_RUN` + evidence (API calls with the right role, browser, DB reads, before/after metrics, neighbouring screens for regressions) |
+| 6. Judge | Lead (+ independent verifier on doubt) | Reads the **files**, not the subagents' summaries; checks the watcher's image against the deploy record. `FAIL` → back to 4 (or 2 if the plan was wrong); same error 3 times or 3 rounds without converging → re-plan with the accumulated evidence |
+| 7. Done | Lead | All criteria `PASS` (or `NOT_RUN` with an accepted reason), flags in final position, no measured regression, post-execution graph routine, lock released, source issue updated, short report to the owner |
+
+Rules that keep the loop safe:
+
+- **Validators are read-only by construction, not by prompt.** Agent profiles cannot filter Bash subcommands, so dispatch watchers and testers with an explicit deny list (`kubectl apply/delete/exec/rollout/scale/edit/patch`, cloud `create-*/put-*/delete-*/update-*`, `gh pr merge`, the harness merge command) and check their tool history afterwards.
+- **Production is outside the loop.** The harness commands refuse production targets with a distinct exit code and an audit line; a refusal becomes `NOT_RUN` for a human, never something to route around.
+- **Business decisions without an answer:** pick the most conservative default, record it as "lead default, owner may revert", continue.
+- **Only a few things need a human:** expired cloud credentials (keep doing everything that does not need the cloud, notify once; a 401 never counts as OK) and interactive challenges such as captchas. Everything else the lead resolves and records.
+- **Subagent reports come back empty or optimistic.** Ask for the result in a file in the initial prompt, and read that file.
+- **Shared infrastructure** (cluster, node pools, endpoints, GitOps controller, alert rules) is not a normal loop item: table of changes + explicit owner approval per item before the PR, merge pinned to the approved SHA, apply only in the agreed window.
+- **Load in staging is small on purpose.** Staging databases are sized for tests; step load up gradually and stop on the first saturation signal instead of reproducing production rates.
+
 ## Verification checklist (evidence before declaring done)
 
 Run each and confirm the output — do not claim success without it:

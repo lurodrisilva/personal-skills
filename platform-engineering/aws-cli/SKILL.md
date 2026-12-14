@@ -424,6 +424,55 @@ env -u AWS_ACCESS_KEY_ID -u AWS_SECRET_ACCESS_KEY -u AWS_SESSION_TOKEN \
 
 For long-running jobs (a load test, a backup poll) check how long the credentials last before starting: `aws configure export-credentials --profile <p> --format process` prints an `Expiration`. Credentials that expire mid-run break the cleanup step, not just the main command.
 
+### Gotchas — reading an account correctly
+
+- **An empty result is not proof of absence.** Regional calls (`eks list-clusters`,
+  `ecr describe-repositories`, `rds describe-db-instances`) return an empty list with
+  exit 0 when the profile's default region is not where the resources live. Global
+  services (IAM, Route 53, `s3 ls`, Organizations, Cost Explorer) are unaffected, which
+  makes the mix more confusing. Pass `--region` explicitly or sweep:
+  `for r in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do echo "$r $(aws eks list-clusters --region "$r" --query 'length(clusters)')"; done`.
+- **Do not edit what an in-cluster controller owns.** Load balancers, target groups and
+  `k8s-*` security groups created by the AWS Load Balancer Controller, DNS records from
+  external-dns, and buckets/roles from ACK or Crossplane are reconciled from Kubernetes
+  manifests; a console or CLI change is reverted or, worse, fights the controller. Look
+  for tags such as `elbv2.k8s.aws/cluster`, `external-dns` TXT owners or
+  `services.k8s.aws/*` before changing anything, and change the manifest instead.
+- **Similar names mislead.** Two ECR repositories or IAM roles whose names differ by a
+  prefix (`orders-service` vs `api-orders-service`), or a database role next to the
+  application role, look interchangeable. Confirm which one is in use from the consumer
+  (the image in the Deployment, the role in the service account association), not by
+  name.
+- **IAM user access keys used by CI are only visible as repository secrets.** The
+  account shows the key ID and last use; the CI platform does not show which repository
+  holds which key. Rotation checklist: `aws iam list-access-keys` +
+  `aws iam get-access-key-last-used` per user → find every repository/environment secret
+  that uses it → create the second key → update every secret → watch one run of each
+  pipeline → deactivate (not delete) the old key → delete after a quiet period. Also
+  read the attached policy: a user named after one repository can still carry
+  `Resource: "*"`. Prefer OIDC federation from CI so there is no key to rotate.
+- **A certificate in ACM is not necessarily the one serving.** `InUseBy: []` and
+  `RenewalEligibility: INELIGIBLE` mean nothing is attached; TLS may come from
+  cert-manager inside the cluster. Check the served chain with
+  `openssl s_client -connect <host>:443 -servername <host>` before rotating anything.
+- **EKS Pod Identity is injected when the pod is created.** The webhook adds
+  `AWS_CONTAINER_CREDENTIALS_FULL_URI` and the `eks-pod-identity-token` volume at
+  admission; pods that already exist are never mutated. So `aws eks
+  list-pod-identity-associations` showing the association proves nothing about a running
+  pod. Check the pod:
+  `kubectl get pod <p> -o jsonpath='{.spec.containers[0].env[?(@.name=="AWS_CONTAINER_CREDENTIALS_FULL_URI")].value}'`
+  (empty = no credentials). Fix with `kubectl delete pod` and confirm the new pod has a
+  different UID; an operator "restart" that restarts containers in place (some database
+  operators do this for single-instance clusters) keeps the old pod spec. With Pod
+  Identity the role trusts `pods.eks.amazonaws.com`, so an IRSA
+  `eks.amazonaws.com/role-arn` annotation has no effect. If an operator manages the
+  association as a custom resource, also confirm it exists on the AWS side — the CR can
+  be present while AWS lists nothing.
+- **Keep a "what does not exist" list.** Write down the controls the account does *not*
+  have (no organization trail, no GuardDuty, no Config recorder, no alarms, single NAT
+  instance, no interface VPC endpoints, state bucket without a lock). An agent that
+  assumes a protection exists will take a risk it would otherwise not.
+
 ### Logs Insights from the CLI — EKS audit log
 
 When `kubectl` is unavailable (endpoint allowlist, expired kubeconfig) the control-plane audit log still answers "who evicted / deleted / created this pod". It lives in log group `/aws/eks/<cluster>/cluster`, streams `kube-apiserver-audit-*` (audit logging must be enabled on the cluster).

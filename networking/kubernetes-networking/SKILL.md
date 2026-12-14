@@ -408,6 +408,12 @@ spec:
   routes (`ip route` shows per-block/per-pod routes), and that the right
   encapsulation is in effect; mismatched MTU after enabling overlay is a classic
   "large packets hang" symptom.
+- **Default-deny shows up as a hang, not a refusal.** Denied traffic is dropped, so the
+  client waits for its own timeout and logs a generic timeout. When a newly deployed
+  workload "hangs" calling another namespace or a database, list the policies selecting
+  both ends (`kubectl get netpol -n <ns>`, `calicoctl get networkpolicy -A` and
+  `calicoctl get globalnetworkpolicy`) before touching the application; every new caller needs
+  an explicit egress rule on its side and an ingress rule on the callee's side.
 - **eBPF:** verify kube-proxy is actually removed and the
   `kubernetes-services-endpoint` ConfigMap is set before enabling BPF mode; don't
   combine with IPIP.
