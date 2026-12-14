@@ -1,0 +1,32 @@
+{
+  "_comment": [
+    "mcp-hostinger-readonly.json — MCP client config for the official Hostinger MCP server (@hostinger/mcp 10.5.3), read-only by allow-list.",
+    "Purpose: give an AI agent Hostinger visibility without write, destructive or purchase power.",
+    "The server has NO --read-only flag: read-only is enforced ONLY by the client allow-list below (search, execute-read, multi-execute-read). Never allow execute-write, execute-destructive, multi-execute-write or multi-execute-destructive by default.",
+    "Pick ONE server entry: 'hostinger' (hosted, OAuth 2.1, no token on disk — preferred) or 'hostinger-local' (stdio via npx; needs HOSTINGER_API_TOKEN). Delete the other and delete every key starting with '_' before use if your client rejects unknown keys.",
+    "Placeholders: <INJECT_AT_LAUNCH> — never commit a real token here; inject it (e.g. op run) or use the hosted variant. The token has no scopes: a leak equals full account control.",
+    "README recommends registering by absolute path (node -p process.execPath ; npm root -g) instead of npx for GUI clients.",
+    "Per-product binaries shrink blast radius: args [\"-y\", \"--package=@hostinger/mcp\", \"hostinger-dns-mcp\"] (also hostinger-vps-mcp, hostinger-domains-mcp, ...)."
+  ],
+  "mcpServers": {
+    "hostinger": {
+      "type": "http",
+      "url": "https://mcp.hostinger.com"
+    },
+    "hostinger-local": {
+      "command": "npx",
+      "args": ["-y", "@hostinger/mcp"],
+      "env": {
+        "HOSTINGER_API_TOKEN": "<INJECT_AT_LAUNCH>"
+      }
+    }
+  },
+  "_allowlist_comment": "Claude Code example: add these to permissions.allow (settings.json); adjust the server name prefix to the entry you kept.",
+  "permissions": {
+    "allow": [
+      "mcp__hostinger__search",
+      "mcp__hostinger__execute-read",
+      "mcp__hostinger__multi-execute-read"
+    ]
+  }
+}

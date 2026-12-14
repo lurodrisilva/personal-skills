@@ -1,0 +1,42 @@
+# ansible-vps-readonly.yml — read-only Hostinger VPS inventory with the hostinger.vps collection (1.0.1).
+#
+# Install : ansible-galaxy collection install hostinger.vps     (ansible-core >= 2.13)
+# Run     : HOSTINGER_API_TOKEN=... ansible-playbook ansible-vps-readonly.yml   (inject via op run)
+# Scope   : ONLY *_info modules — nothing is changed. Do not add hostinger.vps provision
+#           (PURCHASES a VPS) or reinstall (WIPES a VPS) here.
+# Params  : module parameters (including how the token is passed) were not verified; check
+#           `ansible-doc hostinger.vps.hostinger_vps_vm_info` and add them before running.
+#           Placeholders: none beyond the token, which must come from the environment/secret
+#           manager, never from this file.
+- name: Hostinger VPS read-only inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: List virtual machines
+      hostinger.vps.hostinger_vps_vm_info:
+      register: vms
+
+    - name: List data centers
+      hostinger.vps.hostinger_vps_data_center_info:
+      register: data_centers
+
+    - name: List OS templates
+      hostinger.vps.hostinger_vps_template_info:
+      register: templates
+
+    - name: List firewalls
+      hostinger.vps.hostinger_vps_firewall_info:
+      register: firewalls
+
+    - name: List SSH keys
+      hostinger.vps.hostinger_vps_ssh_key_info:
+      register: ssh_keys
+
+    - name: List subscriptions
+      hostinger.vps.hostinger_vps_subscription_info:
+      register: subscriptions
+
+    - name: Show VM inventory
+      ansible.builtin.debug:
+        var: vms

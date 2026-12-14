@@ -1,0 +1,14 @@
+{
+  "_comment": [
+    "dns-records.desired.example.json — desired DNS zone for example.com in the shape the hostinger CLI --zone flag takes.",
+    "Use: (1) hostinger dns records list example.com --format json > current.json ; (2) python3 tools/hostinger_guard.py dns-diff --current current.json --desired this-file ; (3) extract the 'zone' array to zone.json ; (4) hostinger dns records validate example.com --overwrite=false --zone @zone.json ; (5) update with --overwrite=false --dry-run, then for real after human approval.",
+    "DANGER: hostinger dns records update defaults to --overwrite=true, which DELETES and recreates every record matching name+type, without a prompt. Always list dns snapshots first (rollback: hostinger dns snapshots restore example.com <id> --yes).",
+    "Placeholders: example.com and documentation IPs (192.0.2.0/24, 2001:db8::/32). Replace with your real values."
+  ],
+  "domain": "example.com",
+  "zone": [
+    {"name": "@", "type": "A", "ttl": 3600, "records": [{"content": "192.0.2.1"}]},
+    {"name": "@", "type": "AAAA", "ttl": 3600, "records": [{"content": "2001:db8::1"}]},
+    {"name": "www", "type": "CNAME", "ttl": 3600, "records": [{"content": "example.com"}]}
+  ]
+}

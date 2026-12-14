@@ -1,0 +1,22 @@
+# hostinger.yaml.example — template for ~/.hostinger.yaml (hostinger CLI 9.5.1)
+#
+# Purpose : per-user defaults for the `hostinger` CLI (formerly `hapi`; an old
+#           ~/.hapi.yaml is migrated to ~/.hostinger.yaml automatically).
+# Install : cp hostinger.yaml.example ~/.hostinger.yaml && chmod 600 ~/.hostinger.yaml
+# Inspect : hostinger config path ; hostinger config list   (list masks tokens)
+#
+# DANGER  : the API token has NO scopes and NO IP allow-list — it controls every
+#           product, purchases and payment methods. Do NOT write it in this file
+#           if you can avoid it. Prefer, in order:
+#             1. HOSTINGER_API_TOKEN injected at runtime (op run, CI secrets)
+#             2. `hostinger config set api_token` with NO value -> hidden prompt
+#           A static token here ALWAYS beats `hostinger auth login` (OAuth), so a
+#           stale value silently overrides a fresh sign-in.
+#
+# Every key can be overridden by env: HOSTINGER_<KEY> (e.g. HOSTINGER_FORMAT=json).
+
+# api_token: ""                          # leave unset; see DANGER above
+api_url: https://developers.hostinger.com  # default API base
+format: table                            # table | json | yaml | tree — scripts should still pass --format json
+no_input: false                          # true = never prompt (set true on CI/automation hosts)
+# default_domain: example.com            # written by `hostinger link --global`; `hostinger up` ignores it
