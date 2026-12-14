@@ -125,6 +125,18 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 
 - [cnab-444](skills/file-exchange/cnab-444.md)
 
+### Integrations
+
+- [asaas-api](skills/integrations/asaas-api.md)
+- [bigdatacorp-api](skills/integrations/bigdatacorp-api.md)
+- [cenprot-api](skills/integrations/cenprot-api.md)
+- [clicksign-api](skills/integrations/clicksign-api.md)
+- [jucesp-api](skills/integrations/jucesp-api.md)
+- [nuvem-fiscal-api](skills/integrations/nuvem-fiscal-api.md)
+- [serasa-api](skills/integrations/serasa-api.md)
+- [serpro-api](skills/integrations/serpro-api.md)
+- [twilio-api](skills/integrations/twilio-api.md)
+
 ### Networking
 
 - [kubernetes-networking](skills/networking/kubernetes-networking.md)

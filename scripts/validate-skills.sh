@@ -5,7 +5,7 @@ set -euo pipefail
 # Exit code = number of errors found (0 = all OK).
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DOMAIN_DIRS=(engineering platform-engineering operations security networking file-exchange)
+DOMAIN_DIRS=(engineering platform-engineering operations security networking file-exchange integrations)
 errors=0
 
 err() {
