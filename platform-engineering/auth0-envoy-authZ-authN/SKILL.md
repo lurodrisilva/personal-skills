@@ -1,6 +1,6 @@
 ---
 name: auth0-envoy-authz-authn
-description: 'MUST USE when authoring, reviewing, debugging, or migrating **authentication and authorization at an Envoy Gateway edge with Auth0 as the OIDC / OAuth 2.0 Identity Provider**, and for **service-to-service (machine-to-machine) authentication with Auth0** — covers the Envoy Gateway `SecurityPolicy` CRD (`gateway.envoyproxy.io/v1alpha1`: `jwt.providers[]` with `issuer` / `audiences` / `remoteJWKS` / `claimToHeaders` / `extractFrom` / `recomputeRoute`, `jwt.optional`, `oidc` browser auth-code at the edge, `authorization` with `defaultAction: Deny` and `principal.jwt` `scopes` / `claims` rules, `cors`, `basicAuth`, `extAuth` gRPC/HTTP), policy attachment through `targetRefs` (Gateway / listener `sectionName` / HTTPRoute / route-rule) and its precedence, cross-namespace `ReferenceGrant`, the upstream Gateway API (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`), `EnvoyProxy`, `BackendTrafficPolicy` rate limits keyed on verified identity, `ClientTrafficPolicy` mTLS; the Auth0 side — tenant per environment, APIs (resource servers) and the `audience` that turns an opaque token into an RS256 JWT, the trailing-slash `iss` trap, the four application types (SPA / regular web / native / M2M), Authorization Code + PKCE through Universal Login, M2M `client_credentials` with one client per calling service, `client_grant` scopes per API, the `gty: client-credentials` claim, M2M token caching and renewal before `exp` (Auth0 bills and can quota M2M tokens; 429 on quota), the Credentials Exchange Action, namespaced custom claims set by post-login Actions, RBAC permissions in the access token, refresh token rotation and automatic reuse detection (token family revocation, overlap period, `ferrt` log event), non-rotating refresh tokens for load-test clients, the Resource Owner Password grant (`password` / `password-realm`) restricted to test fixtures and how Bot Detection blocks it, authorization codes leaking through `?code=` in frontend telemetry, tenant-as-code with the Terraform `auth0/auth0` provider (`auth0_resource_server`, `auth0_resource_server_scopes`, `auth0_client`, `auth0_client_grant`, `auth0_action`, `auth0_trigger_actions`, `auth0_role`), the `auth0` CLI and Deploy CLI (`a0deploy`); east-west traffic that bypasses the gateway (re-validate at the upstream, route internal calls through an internal listener, ext_authz, mesh mTLS, NetworkPolicy); and the 401 vs 403 vs CORS-masked-401 debugging table with negative tests (no token → 401, wrong audience → 401, missing scope → 403). Use for: "envoy gateway auth0", "SecurityPolicy jwt", "securitypolicy authorization scopes", "claimToHeaders", "remoteJWKS", "401 from envoy", "CORS error but really 401", "auth0 m2m", "auth0 client credentials", "service to service auth", "machine to machine token", "token caching m2m", "auth0 audience", "opaque access token", "auth0 issuer trailing slash", "auth0 action custom claims", "refresh token rotation", "reuse detection", "ROPG", "password grant test user", "auth0 bot detection", "auth0 terraform", "migrate kong to envoy gateway". File patterns: `*securitypolicy*.yaml`, `SecurityPolicy` / `EnvoyProxy` / `BackendTrafficPolicy` / `ClientTrafficPolicy` manifests, `Gateway` / `HTTPRoute` with an Envoy Gateway class, `auth0*.tf`, `tenant.yaml`, Auth0 `actions/*.js`. For Kong Gateway in front of Auth0 use the sibling `auth0-kong-authZ-authN` skill.'
+description: 'MUST USE when authoring, reviewing, debugging, or migrating **authentication and authorization at an Envoy Gateway edge with Auth0 as the OIDC / OAuth 2.0 Identity Provider**, and for **service-to-service (machine-to-machine) authentication with Auth0** — covers the Envoy Gateway `SecurityPolicy` CRD (`gateway.envoyproxy.io/v1alpha1`: `jwt.providers[]` with `issuer` / `audiences` / `remoteJWKS` / `claimToHeaders` / `extractFrom` / `recomputeRoute`, `jwt.optional`, `oidc` browser auth-code at the edge, `authorization` with `defaultAction: Deny` and `principal.jwt` `scopes` / `claims` rules, `cors`, `basicAuth`, `extAuth` gRPC/HTTP), policy attachment through `targetRefs` (Gateway / listener `sectionName` / HTTPRoute / route-rule) and its precedence, cross-namespace `ReferenceGrant`, the upstream Gateway API (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`), `EnvoyProxy`, `BackendTrafficPolicy` rate limits keyed on verified identity, `ClientTrafficPolicy` mTLS; the Auth0 side — tenant per environment, APIs (resource servers) and the `audience` that turns an opaque token into an RS256 JWT, the trailing-slash `iss` trap, the four application types (SPA / regular web / native / M2M), Authorization Code + PKCE through Universal Login, M2M `client_credentials` with one client per calling service, `client_grant` scopes per API, the `gty: client-credentials` claim, M2M token caching and renewal before `exp` (Auth0 bills and can quota M2M tokens; 429 on quota), the Credentials Exchange Action, namespaced custom claims set by post-login Actions, RBAC permissions in the access token, refresh token rotation and automatic reuse detection (token family revocation, overlap period, `ferrt` log event), non-rotating refresh tokens for load-test clients, the Resource Owner Password grant (`password` / `password-realm`) restricted to test fixtures and how Bot Detection blocks it, authorization codes leaking through `?code=` in frontend telemetry, tenant-as-code with the Terraform `auth0/auth0` provider (`auth0_resource_server`, `auth0_resource_server_scopes`, `auth0_client`, `auth0_client_grant`, `auth0_action`, `auth0_trigger_actions`, `auth0_role`), the `auth0` CLI and Deploy CLI (`a0deploy`); east-west traffic that bypasses the gateway (re-validate at the upstream, route internal calls through an internal listener, ext_authz, mesh mTLS, NetworkPolicy); and the 401 vs 403 vs CORS-masked-401 debugging table with negative tests (no token → 401, wrong audience → 401, missing scope → 403). Use for: "envoy gateway auth0", "SecurityPolicy jwt", "securitypolicy authorization scopes", "claimToHeaders", "remoteJWKS", "401 from envoy", "CORS error but really 401", "auth0 m2m", "auth0 client credentials", "service to service auth", "machine to machine token", "token caching m2m", "auth0 audience", "opaque access token", "auth0 issuer trailing slash", "auth0 action custom claims", "refresh token rotation", "reuse detection", "ROPG", "password grant test user", "auth0 bot detection", "auth0 terraform", "migrate kong to envoy gateway". File patterns: `*securitypolicy*.yaml`, `SecurityPolicy` / `EnvoyProxy` / `BackendTrafficPolicy` / `ClientTrafficPolicy` manifests, `Gateway` / `HTTPRoute` with an Envoy Gateway class, `auth0*.tf`, `tenant.yaml`, Auth0 `actions/*.js`. Ships read-only `tools/` (`auth0_envoy_guard.py` jwt / oidc-config / probe / lint-policy, the `auth0-envoy-guard` MCP server, a selftest) and four `auth0-envoy-*` subagents. For Kong Gateway in front of Auth0 use the sibling `auth0-kong-authZ-authN` skill.'
 license: BSD-3-Clause
 compatibility: opencode
 metadata:
@@ -786,6 +786,75 @@ egctl config envoy-proxy listener -n <gateway-ns> <envoy-pod>   # rendered filte
 - [ ] After secret rotation, the running pods were restarted and a real call succeeded.
 
 If any box is unchecked, the integration is not done.
+
+---
+
+## TOOLS SHIPPED WITH THIS SKILL
+
+| File | What it does |
+|------|--------------|
+| `tools/auth0_envoy_guard.py` | Stdlib library + CLI: `jwt` (decode + check a token from stdin or `--token-env`, optional RS256 check against a JWKS), `oidc-config` (exact issuer + key ids from discovery), `probe` (expects 401 without a token; flags a 401 without CORS headers), `lint-policy` (SecurityPolicy manifests) |
+| `tools/auth0_envoy_mcp_server.py` | MCP stdio server (`auth0-envoy-guard`) exposing the same four checks |
+| `tools/auth0-envoy-selftest.sh` | Offline self-test: throwaway key, fake issuer on 127.0.0.1, synthetic tokens, MCP smoke test, leak check |
+
+```bash
+# Token from an env var or stdin — never as an argument (it would land in shell history and ps)
+python3 tools/auth0_envoy_guard.py jwt --token-env ACCESS_TOKEN \
+  --issuer https://my-tenant.us.auth0.com/ --audience https://api.example.com \
+  --scope read:orders --jwks https://my-tenant.us.auth0.com/.well-known/jwks.json
+python3 tools/auth0_envoy_guard.py oidc-config https://my-tenant.us.auth0.com/
+python3 tools/auth0_envoy_guard.py probe https://api.example.com/v1/orders --origin https://app.example.com
+python3 tools/auth0_envoy_guard.py lint-policy k8s/securitypolicy-*.yaml
+bash tools/auth0-envoy-selftest.sh
+```
+
+All are read-only: no Auth0 Management API call, no cluster write, no file write; network is
+GET/HEAD/OPTIONS over https only. Output never contains a token or its signature (the signature
+is reported as `<redacted N bytes>`). Exit codes: `0` clean, `1` at least one ERROR finding,
+`2` usage or input error. A token is still a credential once decoded — prefer test-tenant tokens
+and short-lived ones.
+
+## MCP SERVERS
+
+| Server | Writes? | Use it for |
+|--------|---------|------------|
+| `auth0-envoy-guard` (this skill, `tools/auth0_envoy_mcp_server.py`) | No | Decode/check tokens, read discovery + key ids, probe endpoints, lint SecurityPolicy |
+| Auth0 MCP server (`@auth0/auth0-mcp-server`, official) | **Yes, by default** | Read applications, APIs (resource servers), Actions, logs, forms of a tenant |
+| Context7 | No | Current Envoy Gateway and Auth0 docs before writing a field you have not verified |
+
+The **Auth0 MCP server** authenticates with the device flow against a tenant and its default tool
+set includes `create_*` / `update_*` for applications, resource servers, Actions and forms,
+`auth0_deploy_action`, and `auth0_save_credentials_to_file` (writes a client secret to a local
+file). Register it **read-only** and, ideally, against a non-production tenant:
+
+```bash
+# Run these yourself — registering an MCP server changes your Claude Code configuration.
+npx @auth0/auth0-mcp-server init --client claude-code --read-only
+# or an explicit allowlist (--read-only, when present, still wins over --tools):
+npx @auth0/auth0-mcp-server init --client claude-code --tools 'auth0_list_*,auth0_get_*'
+npx @auth0/auth0-mcp-server session   # which tenant is this session bound to?
+npx @auth0/auth0-mcp-server logout    # removes the token from the OS keychain
+```
+
+Tenant changes still go through Terraform (AUTH0 SIDE); the MCP server is for looking, not for
+changing. Register this skill's guard server with
+`claude mcp add --scope user auth0-envoy-guard -- python3 <skill-dir>/tools/auth0_envoy_mcp_server.py`
+(see `docs/mcp/README.md`).
+
+## SUBAGENT ORCHESTRATION
+
+| Agent | Owns | Invoke for |
+|-------|------|------------|
+| `auth0-envoy-edge-jwt` | ENVOY GATEWAY SIDE, USER FLOWS, `lint-policy`/`probe` | SecurityPolicy jwt/authorization/cors, precedence, oidc at the edge, SPA + PKCE |
+| `auth0-envoy-service-to-service` | SERVICE-TO-SERVICE | M2M clients per caller, audience/scopes per API, token caching, east-west bypass |
+| `auth0-envoy-tenant-as-code` | AUTH0 SIDE, TEST FIXTURES, Auth0 MCP | Terraform provider, APIs and grants, Actions claims, refresh-token rotation, ROPG fixtures |
+| `auth0-envoy-troubleshooter` | DEBUGGING, TESTING | 401 vs 403 vs CORS-masked 401, wrong issuer/audience, negative matrix (read-only) |
+
+Typical chain: **tenant-as-code → edge-jwt → service-to-service**, with **troubleshooter**
+called whenever a request fails and again to run the negative matrix before "done". Every agent
+works in the repo; applying Terraform to a tenant, deploying an Action or applying manifests to
+a shared cluster is a separate, human-approved action. Kong in front of Auth0 →
+`auth0-kong-authZ-authN`.
 
 ---
 
