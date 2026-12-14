@@ -36,6 +36,7 @@ skill's "Subagent Orchestration" table:
 - **1Password team** → `security/1password/SKILL.md`
 - **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
 - **k3s team** → `platform-engineering/k3s/SKILL.md`
+- **Hostinger team** → `platform-engineering/hostinger/SKILL.md`
 
 ## Key Files
 | File | Team | Description |
@@ -179,6 +180,12 @@ skill's "Subagent Orchestration" table:
 | `k3s-upgrade-security-operator.md` | k3s | Phase D — channels, manual and system-upgrade-controller upgrades, rollback, secrets-encryption, token and certificate rotation, CIS hardening, PSA + audit; owns `k3s_guard.py render-upgrade-plans` |
 | `k3s-loadtest-platform.md` | k3s | Phase E — k3s side of k6-operator performance tests: `HelmChart` install in the server manifests dir, runner placement off servers, local-path PVC, `:6565` NetworkPolicy, sizing; owns `k3s_guard.py render-k6-helmchart`; hands TestRun / scripts / results / CI to the k6 team |
 | `k3s-troubleshooter.md` | k3s | Phase F — `journalctl -u k3s`, containerd log, `k3s check-config`, known issues (iptables, nm-cloud-setup, firewalld), join / quorum / HelmChart job failures; owns `k3s-doctor.sh`; hands pod-level triage to `k8s-workload-troubleshooter` |
+| `hostinger-cli-operator.md` | hostinger | Phase A — install (brew / `install.sh`), `auth login` vs `HOSTINGER_API_TOKEN`, `~/.hostinger.yaml`, global flags, exit codes, CI scripting; owns `hostinger-doctor.sh`; runs `hostinger_guard.py classify` before any mutating command |
+| `hostinger-vps-operator.md` | hostinger | Phase B — `vps` VMs, firewall, SSH keys, post-install scripts, snapshots, backups, Docker projects, recovery; destructive actions (recreate, root password, firewall replace-all) gated; hands IaC to `terraform-iac` and k3s to the k3s team |
+| `hostinger-domains-dns-engineer.md` | hostinger | Phase C — domains, availability, WHOIS, lock, nameservers, transfers (EPP code is a secret), `dns records`; owns the `dns-diff` review before any `records update` |
+| `hostinger-hosting-deployer.md` | hostinger | Phase D — `hosting`, `wordpress`, `up` / `link` / `unlink` with `.hostinger/site.json`, `preview` exposure, mail; hands CI to `github-actions` |
+| `hostinger-billing-guard.md` | hostinger | Phase E — catalog, orders, subscriptions, payment methods; the money gate for purchase / renew / register / transfer; never retries a 202; rate-limit budget; uses `hostinger-api-probe.sh` |
+| `hostinger-mcp-api-integrator.md` | hostinger | Phase F — REST API (Bearer, 429, 202, pagination), SDKs, hosted vs local MCP, read-only allow-list; owns `scan-config`, `mcp-allowlist`, `hostinger_mcp_server.py`; shares `hostinger-api-probe.sh` with the billing guard |
 
 ## Subdirectories
 None.
@@ -241,7 +248,12 @@ None.
   installer builds the nodes → ha-datastore-operator makes the control plane
   survive → networking-engineer shapes CNI and add-ons → upgrade-security-operator
   keeps it current and hardened, loadtest-platform prepares the cluster and
-  hands TestRun work to the k6 team, and troubleshooter is cross-cutting).
+  hands TestRun work to the k6 team, and troubleshooter is cross-cutting; hostinger:
+  cli-operator sets up auth and the doctor → vps-operator runs servers →
+  domains-dns-engineer reviews DNS diffs → hosting-deployer ships sites →
+  billing-guard gates anything that spends money → mcp-api-integrator owns the
+  API and MCP surface; every mutating command is classified with
+  `hostinger_guard.py classify` first, and billing-guard approves spend).
 - These agents are **repo-scoped** (see `../AGENTS.md`). If you add an agent, also
   add it to the owning skill's Subagent Orchestration table and that skill dir's
   `AGENTS.md` "Companion Subagents" section; if you rename one, update both sides.
@@ -353,6 +365,11 @@ None.
   customize packaged charts via HelmChartConfig + k6-operator is this cluster's
   chosen load-test standard, not a k3s recommendation + read-only inspection /
   gated, human-approved changes).
+- `../../platform-engineering/hostinger/SKILL.md` — the contract the Hostinger team reads
+  first and enforces (classify before mutate + token from env only, never in argv +
+  no spend or destructive command without explicit human approval + never retry a
+  202 + credential pre-check and timeout on every API command + read-only MCP
+  allow-list + read-only inspection / gated, human-approved changes).
 
 ### External
 - Claude Code subagent runtime (loads `tools` / `model` from frontmatter).

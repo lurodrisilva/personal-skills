@@ -1,0 +1,65 @@
+# github-actions-hostinger-up.yml — deploy a static/Node build to Hostinger hosting with `hostinger up`.
+#
+# Copy to .github/workflows/hostinger-up.yml and replace the placeholders:
+#   <DOMAIN>          the hosting site, e.g. example.com (always passed explicitly; `up` ignores
+#                     default_domain and .hostinger/site.json must not be committed)
+#   ./dist            your build output directory
+#   HOSTINGER_API_TOKEN  repository/environment secret (`gh secret set HOSTINGER_API_TOKEN`);
+#                     never echo it, never put it in argv
+#
+# DANGER: `hostinger up` REPLACES THE SITE'S FILES ON EVERY DEPLOY. node_modules, .git, .env and
+#   .gitignore are always excluded; add more to .hostingerignore and test ignore rules on a staging
+#   site first (upstream issue #46). The `--yes` below is the approval — protect the `production`
+#   environment with required reviewers.
+# Safety: CLI pinned (HOSTINGER_VERSION), --no-input, --format json, credential pre-check,
+#   `timeout` per call and job-level timeout-minutes (with no credentials v9.5.1 `--no-input` was
+#   observed hanging >120 s, 2026-12-13).
+name: hostinger-up
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hostinger-up-<DOMAIN>
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+      HOSTINGER_NO_INPUT: "true"
+      HOSTINGER_VERSION: "9.5.1"
+      DOMAIN: "<DOMAIN>"
+    steps:
+      - uses: actions/checkout@v4
+
+      # Build your site here so that ./dist exists.
+
+      # Pin = HOSTINGER_VERSION, which install.sh reads to pick the release it downloads (and
+      # checksum-verifies). The script itself is fetched from the same pinned tag, not from
+      # releases/latest, so a newer installer cannot change behaviour under you. The step below
+      # fails if the installed version differs from the pin.
+      - name: Install hostinger CLI (pinned)
+        run: |
+          curl -fsSL "https://github.com/hostinger/api-cli/releases/download/v${HOSTINGER_VERSION}/install.sh" | sh
+          "$HOME/.local/bin/hostinger" version | grep -F "$HOSTINGER_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Credential pre-check
+        run: |
+          test -n "$HOSTINGER_API_TOKEN" || { echo "HOSTINGER_API_TOKEN secret missing"; exit 3; }
+          hostinger version
+
+      - name: Plan (dry-run, no network)
+        run: timeout 120 hostinger up ./dist --domain "$DOMAIN" --dry-run --no-input --format json
+
+      - name: Deploy (replaces site files)
+        run: timeout 900 hostinger up ./dist --domain "$DOMAIN" --yes --no-input --format json
