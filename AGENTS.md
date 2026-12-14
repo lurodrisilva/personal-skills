@@ -23,6 +23,7 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
 | `security/` | Security / hardening / threat-model skills — e.g. `kubernetes-security` (ships read-only audit scripts under `tools/`) and `1password` (ships a value-free `op` wrapper + MCP server under `tools/`) (see `security/AGENTS.md`) |
 | `networking/` | Networking-plane skills — the CNI / dataplane / routing / network-policy mechanics, e.g. `kubernetes-networking` (Calico) (see `networking/AGENTS.md`) |
 | `file-exchange/` | File-format / interchange-layout skills — generate and validate files exchanged with banks, custodians and counterparties, e.g. `cnab-444` (ships a stdlib Python generator/validator + MCP stdio server under `tools/`) (see `file-exchange/AGENTS.md`) |
+| `docs/` | Installation guides: general install, MCP server install, one page per skill (see `docs/AGENTS.md`) |
 | `scripts/` | Local + CI validation tooling for SKILL.md (see `scripts/AGENTS.md`) |
 | `omc-learned/` | Single-insight expertise notes captured by `/oh-my-claudecode:learner` — staging ground for future SKILL.md promotion; not loaded by validator (see `omc-learned/AGENTS.md`) |
 | `.claude/` | Repo-scoped Claude Code config — committed subagent definitions that skills orchestrate, plus local-only settings (see `.claude/AGENTS.md`) |
