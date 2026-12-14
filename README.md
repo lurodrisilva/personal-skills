@@ -1,7 +1,7 @@
 # personal-skills
 
 [![Validate Skills](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml)
-[![Skills](https://img.shields.io/badge/skills-58-blue)](#available-skills)
+[![Skills](https://img.shields.io/badge/skills-67-blue)](#available-skills)
 
 A collection of **Claude Code skills** -- comprehensive reference guides that Claude Code loads when working on projects matching specific technology patterns. Each skill encodes architectural rules, coding conventions, and framework-specific guidance for a technology stack.
 
@@ -108,6 +108,20 @@ Installation guides live in [`docs/`](docs/README.md):
 |-------|----------|-------|------------------|
 | [cnab-444](file-exchange/cnab-444/SKILL.md) · [install](docs/skills/file-exchange/cnab-444.md) | ID Serviços Financeiros (FIDC custody) | **Generating and validating CNAB 444 remessa files** — 444-byte header/detail/trailer layout, ocorrência and espécie tables, CB file naming, prorrogação/baixa instructions, manual-vs-production discrepancies; stdlib Python generator/validator/inspector with byte-identical round-trip, MCP stdio server, 3 companion subagents | CNAB 444, FIDC, cessão de recebíveis, duplicata, nota comercial, NF-e key, Python 3 stdlib, MCP |
 
+### Integrations
+
+| Skill | Platform | Focus | Key Technologies |
+|-------|----------|-------|------------------|
+| [asaas-api](integrations/asaas-api/SKILL.md) · [install](docs/skills/integrations/asaas-api.md) | Asaas (payments / BaaS) | **Issuing and reconciling boletos via the Asaas API v3** — customers, charges, Pix, environment-specific API keys, status machine, webhook reconciliation and idempotency, sandbox, neutral Go adapter | REST v3, `access_token` header, boleto, Pix, webhooks, Go |
+| [clicksign-api](integrations/clicksign-api/SKILL.md) · [install](docs/skills/integrations/clicksign-api.md) | ClickSign (e-signature) | **ClickSign API v3 envelopes** — documents, signers, requirements, notifications, HMAC-signed webhooks and the full event catalogue, neutral Go adapter | JSON:API v3, envelopes, HMAC-SHA256 webhooks, Go |
+| [serasa-api](integrations/serasa-api/SKILL.md) · [install](docs/skills/integrations/serasa-api.md) | Serasa Experian (credit bureau) | **PJ credit queries** — Consulta CNPJ, Score Positivo PJ, negativação, recommended limit; REST vs legacy SOAP, contract-gated access, `CreditBureau` port with second-bureau fallback | REST/SOAP, TLS 1.2+, credit score, Go |
+| [serpro-api](integrations/serpro-api/SKILL.md) · [install](docs/skills/integrations/serpro-api.md) | Serpro (Receita Federal / Datavalid) | **Consulta CNPJ cadastral gate + Datavalid identity validation** — OAuth client credentials, CNAE/QSA, situação cadastral, error mapping | OAuth2 client credentials, Consulta CNPJ, Datavalid, Go |
+| [bigdatacorp-api](integrations/bigdatacorp-api/SKILL.md) · [install](docs/skills/integrations/bigdatacorp-api.md) | BigDataCorp (data enrichment) | **Datasets-on-demand enrichment** — CNPJ/CPF cadastral, QSA/UBO, compliance datasets, two-header auth, per-dataset cost model | REST, datasets, KYC/KYB, Go |
+| [jucesp-api](integrations/jucesp-api/SKILL.md) · [install](docs/skills/integrations/jucesp-api.md) | JUCESP / Prodesp (SP company registry) | **São Paulo company-registry enrichment** — situação, representatives and powers, CNAEs; SP-only layer, wire paths flagged for confirmation | Junta Comercial, NIRE, QSA, Go |
+| [cenprot-api](integrations/cenprot-api/SKILL.md) · [install](docs/skills/integrations/cenprot-api.md) | CenProt / IEPTB via Direct Data | **National protest lookup** — `ProtestosOnline`, token auth, sync vs async, protest signal for credit analysis | REST, protestos, Go |
+| [nuvem-fiscal-api](integrations/nuvem-fiscal-api/SKILL.md) · [install](docs/skills/integrations/nuvem-fiscal-api.md) | Nuvem Fiscal (NF-e) | **NF-e consultation** — OAuth2, Distribuição DF-e with NSU cursors, manifestação do destinatário, cStat table, access-key check digit | OAuth2, NF-e, DF-e, NSU, Go |
+| [twilio-api](integrations/twilio-api/SKILL.md) · [install](docs/skills/integrations/twilio-api.md) | Twilio / SendGrid | **Notification channels** — SendGrid email, Programmable Messaging SMS, WhatsApp via the Content API, webhook signature validation, outbox worker | SendGrid v3, Messaging API, WhatsApp, X-Twilio-Signature, Go |
+
 ## How It Works
 
 Skills are SKILL.md files that Claude Code can load into its context to provide domain-specific guidance. When Claude Code detects that a project matches a skill's description, it applies the encoded rules and patterns automatically.
@@ -148,6 +162,10 @@ file-exchange/        # file-format / file-interchange skills (e.g. CNAB 444 rem
   <skill-name>/
     SKILL.md
     tools/            # generators/validators + MCP server (e.g. cnab-444/)
+integrations/         # third-party vendor API integration skills (e.g. asaas-api)
+  <skill-name>/
+    SKILL.md
+    references/       # endpoint catalogue + adapter blueprint
 scripts/
   validate-skills.sh  # CI validation script (walks all CI-validated domains)
 .claude/
@@ -167,6 +185,7 @@ Skills are organized by domain:
 - `security/` -- security / hardening / threat-model skills (e.g. `kubernetes-security`, `1password`; may ship read-only audit scripts or an MCP server under `tools/`)
 - `networking/` -- networking-plane / CNI / dataplane / network-policy-mechanics skills (e.g. `kubernetes-networking`)
 - `file-exchange/` -- file-format / interchange-layout skills that generate and validate files exchanged with counterparties (e.g. `cnab-444`)
+- `integrations/` -- third-party vendor API integration skills: auth, endpoints, status machines, webhooks, mock contracts (e.g. `asaas-api`, `clicksign-api`)
 
 ## SKILL.md Format
 
@@ -207,6 +226,7 @@ Markdown content with architecture rules, patterns, and code examples.
    - `security/` for security / hardening / threat-model skills
    - `networking/` for networking-plane / CNI / dataplane skills
    - `file-exchange/` for file-format / interchange-layout skills (bank, custodian, EDI files)
+   - `integrations/` for third-party vendor API integration skills (`<vendor>-api`)
 2. Create a subdirectory following the relevant naming convention:
    - `<language>-hex-clean` for hexagonal/clean architecture skills (e.g., `golang-hex-clean`)
    - `<domain>-<purpose>` for platform-engineering skills (e.g., `github-actions`)
@@ -221,7 +241,7 @@ Markdown content with architecture rules, patterns, and code examples.
 
 ### Validation Checks
 
-The CI pipeline runs on every push to `master` and every pull request, validating every `SKILL.md` under `engineering/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, and `file-exchange/`:
+The CI pipeline runs on every push to `master` and every pull request, validating every `SKILL.md` under `engineering/`, `platform-engineering/`, `operations/`, `security/`, `networking/`, `file-exchange/`, and `integrations/`:
 
 - Every directory under each domain must contain a `SKILL.md` (or, as a learner-friendly exception, one or more `*-expertise.md` / `*-workflow.md` notes)
 - Frontmatter must be valid YAML with all required fields (`name`, `description`, `license`, `compatibility`, `metadata`)
