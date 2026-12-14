@@ -157,6 +157,9 @@ kubectl debug -it <pod> --image=busybox --target=<ctr>   # ephemeral container, 
 kubectl debug node/<node> -it --image=busybox            # debug a node (host mounts at /host)
 ```
 
+On distroless images `kubectl exec -- env` fails too; read the configured env from the
+spec instead: `kubectl get deploy <d> -o jsonpath='{.spec.template.spec.containers[0].env}'`.
+
 ### A.2 Pod phases & container states
 
 - **Phase** (`.status.phase`): `Pending` (not scheduled or images pulling) ·
@@ -450,6 +453,32 @@ spec:
 3. DNS: `kubectl exec <pod> -- nslookup <svc>.<ns>.svc.cluster.local`.
 4. Policy: `kubectl get networkpolicy -n <ns>` — is a default-deny blocking it?
 5. Proxy: kube-proxy logs / mode; cross-node? check CNI.
+
+### Edge and controller symptoms that mislead
+- **A default-deny NetworkPolicy hangs, it does not refuse.** A new service that calls
+  another namespace or the database without an explicit allow rule waits until its client
+  timeout, with no clear error. Check step 4 before debugging the application.
+- **"CORS error" in the browser on an authenticated route is often a 401.** A gateway that
+  validates JWTs at the edge (for example an Envoy Gateway `SecurityPolicy`) returns the
+  401 without CORS headers, so the browser reports CORS. Reproduce with `curl -i` and the
+  same `Origin` + token; fix the token or audience, not the CORS policy.
+- **`kubectl` timing out against a managed cluster** can be the public-endpoint CIDR
+  allowlist, not RBAC (that would be 401/403). Compare your egress IP
+  (`curl -s https://checkip.amazonaws.com`) with
+  `aws eks describe-cluster --name <c> --query cluster.resourcesVpcConfig.publicAccessCidrs`.
+- **One host on two edges keeps its certificate `Pending`.** An HTTP-01 ACME challenge only
+  completes on the ingress the DNS record points to; the other edge's challenge never gets
+  the request.
+- **Load balancer targets unhealthy while pods and Argo CD are green.** With the AWS Load
+  Balancer Controller, if a node ENI carries **two** security groups tagged
+  `kubernetes.io/cluster/<name>` (EKS can re-tag the cluster security group by itself),
+  the controller revokes the backend rules it manages and then loops on
+  `expected exactly one securityGroup tagged with kubernetes.io/cluster/...`. Symptoms
+  are downstream (CI jobs that reach the cluster through that load balancer time out).
+  Diagnose: controller logs grep `exactly one securityGroup` +
+  `aws elbv2 describe-target-health`. Fix: remove the cluster tag from the node security
+  group (Karpenter can discover it by its own tag) and codify the backend-SG → node-SG
+  rule on the target port in IaC so a revoke cannot take traffic down.
 
 ---
 

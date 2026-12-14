@@ -793,6 +793,22 @@ Different layers use different case conventions. These are the rules you should 
 
 ---
 
+## ADDON TRAPS — INSTALLED IS NOT THE SAME AS WORKING
+
+An addon's Application being `Synced/Healthy` says the controller runs, not that it does
+anything for your workloads. Each of these was measured on a live cluster.
+
+| Trap | Why it bites | Check / fix |
+|------|--------------|-------------|
+| **Reloader installed, no workload annotated** | Stakater Reloader only acts on workloads annotated `reloader.stakater.com/auto: "true"` (or the per-ConfigMap/Secret annotations). Without them a rotated Secret or edited ConfigMap leaves pods on the old value. | `kubectl get deploy -A -o json \| jq -r '.items[] \| select(.metadata.annotations["reloader.stakater.com/auto"]=="true") \| .metadata.namespace+"/"+.metadata.name'` — empty means Reloader does nothing. Annotate through the chart, or `kubectl rollout restart` after the change. |
+| **IngressClass removed before its Ingresses** | The AWS Load Balancer Controller webhook (`vingress.elbv2.k8s.aws`) rejects the garbage collector's update with `invalid ingress class ... not found`; the Ingresses stay with `deletionTimestamp` + `foregroundDeletion` for an hour while Argo CD only shows `OutOfSync`/`Progressing`. | Delete the Ingresses first, the class last. If already stuck: create a stub `IngressClass` with the same name, wait for the GC retry (backoff can reach ~15 min), then delete the stub. The 403 is visible only in the API server audit log. |
+| **Leftover CRDs of a removed addon** | Removing the Application leaves CRDs (and sometimes webhooks) behind; agents then "find" an API gateway or controller that is not installed. | Inventory what is *running*: `kubectl get deploy,ds -A` + Applications, not `kubectl get crd`. Record removed addons in the platform docs ("what does not exist"). |
+| **Installed but unused controllers** | A runner controller or operator with zero consumers still costs nodes and upgrades. | List its CRs (`kubectl get <kind> -A`); zero instances = candidate for removal. |
+| **Distroless application images** | `kubectl exec -- sh` / `env` fail, so "check the env inside the pod" does not work. | Read the env from the spec: `kubectl get deploy <d> -o jsonpath='{.spec.template.spec.containers[0].env}'`; use `kubectl debug` for live inspection. |
+| **Database operator pods named `<cluster>-<n>`** | CloudNativePG names its pods after the `Cluster` (`app-db-1`), which looks like the application; `kubectl logs` shows Postgres, not the API. | Select by label: `cnpg.io/cluster` for the database, the app's own selector for the API. |
+
+---
+
 ## KNOWN QUIRKS — DO NOT "FIX"
 
 These look like bugs; they're landmines. Leave them alone unless you own the specific fix and have buy-in from the repo's maintainers.
