@@ -1,7 +1,7 @@
 # personal-skills
 
 [![Validate Skills](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml/badge.svg)](https://github.com/lurodrisilva/personal-skills/actions/workflows/validate-skills.yml)
-[![Skills](https://img.shields.io/badge/skills-68-blue)](#available-skills)
+[![Skills](https://img.shields.io/badge/skills-69-blue)](#available-skills)
 
 A collection of **Claude Code skills** -- comprehensive reference guides that Claude Code loads when working on projects matching specific technology patterns. Each skill encodes architectural rules, coding conventions, and framework-specific guidance for a technology stack.
 
@@ -10,7 +10,7 @@ A collection of **Claude Code skills** -- comprehensive reference guides that Cl
 Installation guides live in [`docs/`](docs/README.md):
 
 - **[Installation guide](docs/README.md)**: install a skill with `npx skills add lurodrisilva/personal-skills --full-depth --skill <name> -g -a claude-code -y`, copy its subagents from `.claude/agents/`, then verify.
-- **[MCP servers](docs/mcp/README.md)**: register the five read-only MCP servers whose code lives in this repository (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`), plus the third-party servers that some skills use.
+- **[MCP servers](docs/mcp/README.md)**: register the seven read-only MCP servers whose code lives in this repository (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`, `auth0-envoy-guard`, `openhack-guard`), plus the third-party servers that some skills use.
 - **Per-skill pages**: every row below links to its own install page (the **install** link) with prerequisites, subagents, tools, MCP servers, verification and removal.
 
 ## Available Skills
@@ -96,6 +96,7 @@ Installation guides live in [`docs/`](docs/README.md):
 | [kubernetes-security](security/kubernetes-security/SKILL.md) · [install](docs/skills/security/kubernetes-security.md) | Kubernetes (any distro) | **Securing / hardening** Kubernetes (the security discipline) — threat model & the 4Cs, cluster/kubelet/etcd hardening, secrets, least-privilege RBAC & identity, workload hardening, supply-chain & admission policy, zero-trust microsegmentation, runtime threat detection. Owns *why controls exist / how they fail*; complements `kubernetes-operations` (operate) and `github-actions` (CI supply chain). Ships read-only audit scripts under `tools/` and 5 companion subagents in `.claude/agents/` | 4Cs threat model, etcd `EncryptionConfiguration` + KMS, kube-bench / CIS Benchmark, `securityContext` + Pod Security Admission, RBAC (`escalate`/`bind`/`impersonate`), Trivy / SBOM, Sigstore Cosign + SLSA, ValidatingAdmissionPolicy / OPA Gatekeeper / Kyverno, default-deny `NetworkPolicy` + Calico / Cilium + mTLS, Falco / Tetragon (eBPF), External Secrets Operator / Vault, CNAPP |
 | [1password](security/1password/SKILL.md) · [install](docs/skills/security/1password.md) | 1Password (CLI, desktop app, Environments) | **Secrets manager for local Claude Code / coding-agent sessions** — the model names secrets and never sees a value: secret references, `op run` / `op inject`, Environments and locally mounted `.env` files, plaintext `.env` / `mcp.json` migration with rotation, the Developer Tools plugin and Environments MCP server, SSH agent + Git commit signing, and service accounts / Connect / Credential Broker for unattended work. Ships a value-free MCP server (`1password-guard`), read-only audit scripts and an offline self-test under `tools/`, and 5 companion subagents in `.claude/agents/` | 1Password CLI (`op`), secret references (`op://`), `op run` / `op inject`, 1Password Environments, mounted `.env` (named pipe), `1password-mcp`, shell plugins, 1Password SSH agent + `op-ssh-sign`, service accounts, Connect, Credential Broker (OIDC), SDKs (Go / JS / Python), MCP stdio |
 | [external-secrets-operator](security/external-secrets-operator/SKILL.md) · [install](docs/skills/security/external-secrets-operator.md) | Kubernetes + AWS Secrets Manager | **Secret delivery with the External Secrets Operator** — path, auth, add/rotate procedures, ownership/deletion policies, and traps | ESO `external-secrets.io/v1`, ClusterSecretStore, ExternalSecret, EKS Pod Identity / IRSA, force-sync, Reloader, KMS CMK, recovery window |
+| [openhack](security/openhack/SKILL.md) · [install](docs/skills/security/openhack.md) | macOS / glibc Linux workstation or CI runner | **OpenHack, the local AI security scanner** — installer verification before it runs and version pinning, provider choice and where the key lives (a scan sends source excerpts to the model provider), bounded source scans with `--workers`, `--steps` and `--fail-on`, exit codes and resume of partial scans, findings triage on three axes (severity, validation, status), authorized pentests of running web applications behind a written-authorization gate with a linted engagement brief, and MCP access to results. Ships a read-only guard CLI, the `openhack-guard` MCP server, a doctor, an installer check and an offline self-test under `tools/`, and 6 companion subagents in `.claude/agents/` | OpenHack CLI + dashboard, OpenAI / Anthropic / Codex / Claude Code providers, Docker (pentests), MCP (local stdio + hosted `mcp.openhack.com`), Python 3 stdlib |
 
 ### Networking
 
@@ -183,7 +184,7 @@ Skills are organized by domain:
 - `engineering/` -- application-development skills (language, framework, or build-tooling guidance)
 - `platform-engineering/` -- infrastructure / DevOps / CI-CD / supply-chain skills
 - `operations/` -- Day-2 / SRE skills for **running** systems (e.g. `kubernetes-operations`)
-- `security/` -- security / hardening / threat-model skills (e.g. `kubernetes-security`, `1password`; may ship read-only audit scripts or an MCP server under `tools/`)
+- `security/` -- security / hardening / threat-model skills (e.g. `kubernetes-security`, `1password`, `openhack`; may ship read-only audit scripts or an MCP server under `tools/`)
 - `networking/` -- networking-plane / CNI / dataplane / network-policy-mechanics skills (e.g. `kubernetes-networking`)
 - `file-exchange/` -- file-format / interchange-layout skills that generate and validate files exchanged with counterparties (e.g. `cnab-444`)
 - `integrations/` -- third-party vendor API integration skills: auth, endpoints, status machines, webhooks, mock contracts (e.g. `asaas-api`, `clicksign-api`)
