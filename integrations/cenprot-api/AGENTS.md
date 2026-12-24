@@ -3,6 +3,8 @@
 
 # cenprot-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Integration playbook for the national protest lookup (**CenProt / IEPTB**) via **Direct Data** (`GET /api/ProtestosOnline`) — token auth, sync vs async modes, the protest signal (flag, count, values, per-state breakdown), pay-per-use pricing, PII/LGPD handling, and a Go adapter blueprint for the protest-registry half of a `CreditBureau` port.
 
@@ -40,5 +42,7 @@ Integration playbook for the national protest lookup (**CenProt / IEPTB**) via *
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

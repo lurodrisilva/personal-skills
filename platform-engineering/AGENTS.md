@@ -3,6 +3,8 @@
 
 # platform-engineering
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Infrastructure / DevOps / CI-CD / supply-chain / observability skills — Claude Code / opencode auto-loads them when a project matches their description. Each subdirectory contains a `SKILL.md` (some also ship a companion expertise note alongside, or a companion subagent team under `../.claude/agents/`). **This directory IS CI-validated:** `scripts/validate-skills.sh` walks every domain in its `DOMAIN_DIRS` array — currently `coding/`, `platform-engineering/`, `operations/`, `security/`, and `networking/` — on every push and PR.
 
@@ -70,5 +72,7 @@ None at this level — all content lives in subdirectories.
 - `../operations/kubernetes-finops/` — boundary partner of `opencost/`. The two skills
   deliberately split tool-vs-practice and cross-reference each other; changing one
   side's scope means updating the other.
+
+## Manual Notes
 
 <!-- MANUAL: -->

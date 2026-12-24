@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The executable half of the `hostinger` skill: a read-only doctor for the Hostinger CLI and its
 credential sources, a GET-only REST API probe, a stdlib Python guard (classify a `hostinger`
@@ -60,5 +62,7 @@ python3 -m py_compile platform-engineering/hostinger/tools/*.py
 - Hostinger CLI 9.5.1 for the doctor; `HOSTINGER_API_TOKEN` for the probe (90 requests/min/user).
 - MCP registration:
   `claude mcp add --scope user -e HOSTINGER_GUARD_ROOT=/ABSOLUTE/PATH/TO/CONFIGS hostinger-guard -- python3 /ABSOLUTE/PATH/platform-engineering/hostinger/tools/hostinger_mcp_server.py`
+
+## Manual Notes
 
 <!-- MANUAL: -->

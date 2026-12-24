@@ -3,6 +3,8 @@
 
 # kafka-load-test
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **load tests against Apache Kafka and Kafka-driven services**. Codifies the **paired-tool methodology**: bundled `kafka-producer-perf-test.sh` / `kafka-consumer-perf-test.sh` for one-time broker baselines whenever broker shape changes; `k6 + xk6-kafka` (v2 API — `Producer`, `Consumer`, `AdminClient`, `SchemaRegistry`) for repeated application-pipeline headline tests. Covers the CGO build paths (`xk6 build` with `librdkafka`, `grafana/xk6` Docker builder, `mostafamoradian/xk6-kafka` image), the k6 lifecycle (`init` / `setup` / `default` / `teardown`), the **topic-creation race** (always `setup()` + `sleep(2)`, never `if (__VU == 0)` at module scope), `ramping-arrival-rate` scenarios, v2-emitted-but-v1-named `kafka_writer_*` / `kafka_reader_*` threshold binding, the fixed sizing knobs, the **four-quadrant watch list** (producer / broker / consumer / app), the **first-breach stop conditions**, in-cluster `Job` execution in `testing-system`, and post-run cleanup.
 
@@ -44,5 +46,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

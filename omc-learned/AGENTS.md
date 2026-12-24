@@ -3,6 +3,8 @@
 
 # omc-learned
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Holding area for **oh-my-claudecode "learned skill" expertise notes** — short, single-insight markdown files (YAML frontmatter `name` + `description` + `triggers` list, then a focused write-up) captured by `/oh-my-claudecode:learner` from live sessions. These are NOT SKILL.md files: they have no `license` / `compatibility` / `metadata` map and are not loaded by `coding/`-walker validation. They serve as the staging ground for future promotion into a full `coding/` or `platform-engineering/` SKILL.md once the insight generalizes.
 
@@ -43,5 +45,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

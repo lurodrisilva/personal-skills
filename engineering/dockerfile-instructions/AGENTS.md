@@ -3,6 +3,8 @@
 
 # dockerfile-instructions
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring and reviewing `Dockerfile`, `Containerfile`, and `*.Dockerfile` files. Synthesizes the official Docker docs (multi-stage builds, BuildKit, buildx) with deep-dive material from iximiuz Labs, Blacksmith, and OneUptime. Covers BuildKit prerequisites, multi-stage builds, layer-order + cache-mount + bind-mount + secret-mount + cache-backend optimization, multi-arch builds (`buildx`, QEMU, `TARGETPLATFORM`, manifest lists), per-language templates (Go, Node/TS, Python, .NET, Rust, Java), `.dockerignore`, non-root `USER`, `HEALTHCHECK`, pinned base images, and CI patterns.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

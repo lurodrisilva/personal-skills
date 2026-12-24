@@ -3,6 +3,8 @@
 
 # ai/kapso-whatsapp
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **Kapso** (kapso.ai) — "WhatsApp for developers": the hosted
 platform that connects WhatsApp Business numbers and exposes them through
@@ -81,3 +83,7 @@ bash -n ai/kapso-whatsapp/tools/*.sh
   `github.com/gokapso/chat-sdk-adapter`,
   `github.com/gokapso/agent-skills`, Project MCP
   `https://api.kapso.ai/mcp`, Docs MCP `https://docs.kapso.ai/mcp`.
+
+## Manual Notes
+
+<!-- MANUAL: -->

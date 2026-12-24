@@ -3,6 +3,8 @@
 
 # .tokensave
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 State directory for **tokensave**, a third-party token-accounting/indexing tool that
 scans the repo and caches a per-branch index. It is **tool state, not repository
@@ -52,5 +54,7 @@ None.
 
 ### External
 - The `tokensave` CLI — the sole producer and consumer of this directory.
+
+## Manual Notes
 
 <!-- MANUAL: -->

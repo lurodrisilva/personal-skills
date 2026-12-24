@@ -3,6 +3,8 @@
 
 # templates
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 
 Copy-ready manifests and config files that the k3s `SKILL.md` phases point at. Every file is a starting point a human reviews and edits. Nothing in this directory is applied automatically, and none of the files hold real credentials.
@@ -44,3 +46,7 @@ Copy-ready manifests and config files that the k3s `SKILL.md` phases point at. E
 
 ### External
 - K3s v1.37.3+k3s1, grafana/k6-operator chart 4.8.0, system-upgrade-controller.
+
+## Manual Notes
+
+<!-- MANUAL: -->

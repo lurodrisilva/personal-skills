@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **platform-architecture assessment scripts** shipped with the
 `platform-architect` skill. Each is a small `bash` wrapper that answers one
@@ -70,5 +72,7 @@ maturity level is always a separate, gated action.
 ### External
 - `git` on `PATH` (for `dora-metrics-report.sh`) + POSIX `bash`/`find`/`grep`/`awk`.
   No `jq`, no `yq`, no network. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

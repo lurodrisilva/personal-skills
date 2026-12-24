@@ -3,6 +3,8 @@
 
 # helm-chart-packages
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **Helm chart artifacts** end-to-end — `Chart.yaml`, `values.yaml`, `values.schema.json`, `templates/*.yaml`, `templates/_*.tpl`, `templates/NOTES.txt`, `templates/tests/*`, `crds/*`, `charts/*`, `.helmignore`, `*.tgz`, `*.tgz.prov`, `Chart.lock`. Synthesizes the official Helm reference (Chart.yaml v2 contract, SemVer 2 versioning + appVersion split, Go template + Sprig idioms, named templates, standard `app.kubernetes.io/*` + `helm.sh/chart` labels, subcharts + globals + import-values, library charts, chart hooks + test hooks, `crds/` lifecycle) with the supply-chain track (PGP `.prov` provenance signing, OCI registry distribution, immutable `oci://...@sha256:` digest pinning, `helm verify`, lint + dry-run + `helm get manifest`) into one playbook.
 
@@ -44,5 +46,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

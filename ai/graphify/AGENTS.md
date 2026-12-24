@@ -3,6 +3,8 @@
 
 # graphify
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides building, querying, serving, and maintaining a **Graphify codebase knowledge graph** for AI coding assistants. Covers the install gotcha (PyPI package **`graphifyy`** double-y → console/slash command **`graphify`**), per-assistant registration (`graphify install`, `claude/cursor/vscode/gemini/copilot/devin install`, `--platform codex|windows`), the `/graphify .` build command and flags (`--update`, `--cluster-only`, `--resolution`, `--no-viz`), graph queries (`/graphify query|path|explain`), the **three-pass pipeline** (Pass 1 local tree-sitter code structure with NO API calls → Pass 2 faster-whisper media transcription → Pass 3 Claude/LLM semantic extraction via parallel subagents), the functional module chain `detect()→extract()→build_graph()→cluster()(Leiden)→analyze()→report()→export()`, the NetworkX node-link `graph.json` schema (nodes, `relation` verb-phrase edges, `EXTRACTED`/`INFERRED`/`AMBIGUOUS` confidence, hyperedges), `graphify-out/` artifacts, `.graphifyignore`, headless CI extraction (`graphify extract --backend claude|gemini|ollama` + API-key env vars), PR-impact tooling (`graphify prs`, `--triage`, `hook install`), the MCP stdio server (`python -m graphify.serve` exposing `query_graph`/`get_node`/`get_neighbors`/`shortest_path`/`list_prs`/`get_pr_impact`/`triage_prs`), and the **separate** companion Docker MCP Toolkit SQLite server (`mcp/sqlite`, `mcp-sqlite` volume, 6 tools) — kept distinct from Graphify's own NetworkX store (Graphify has NO SQL database).
 
@@ -41,5 +43,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code. (The documented tool itself is the PyPI `graphifyy` package + optional Docker MCP SQLite server.)
+
+## Manual Notes
 
 <!-- MANUAL: -->

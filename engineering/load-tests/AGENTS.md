@@ -3,6 +3,8 @@
 
 # load-tests
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 
 Skill for **performance and load testing with Grafana k6**, with the **k6-operator on Kubernetes** as the deployment and execution model. It covers the full loop: test strategy and workload modelling (test types, SLO → thresholds, open vs closed model, executor choice), script authoring (JS/TS, checks, tags, `SharedArray`, `k6/secrets`, browser, k6 Studio, xk6 extensions), distributed execution (Helm install, `TestRun` / `PrivateLoadZone`, script delivery via ConfigMap / `k6 archive` / PVC, parallelism, pinned runner images, NetworkPolicy :6565, Istio), observability and results analysis (OpenTelemetry, Prometheus remote write, dashboards 19665 / 18030, `handleSummary`, baseline comparison, bottleneck triage), and CI/CD and scheduling (the operator-in-CI stage-wait + exit-code gate as the default for every load tier, GitLab, `batch/v1` CronJobs; setup-k6 / run-k6 actions and local `k6 run` only for script checks and authoring). Versions pinned: k6 2.4.0, k6-operator 1.8.0, Helm chart 4.8.0, k6 Studio 2.1.3. Neighbours: `operations/observability-stack` (Prometheus / Grafana), `operations/kubernetes-operations` (cluster Day-2), `platform-engineering/github-actions`, `platform-engineering/helm-chart-packages`, `platform-engineering/kafka-load-test` (Kafka via xk6-kafka), `platform-engineering/k3s` (k3s cluster ops; `k3s-loadtest-platform` installs k6-operator via the k3s Helm controller).
@@ -78,5 +80,7 @@ Defined in `../../.claude/agents/`:
 - `k6` 2.4.0 (local runs, `k6 archive`, `k6 inspect`), `kubectl`, `helm`, `python3` (stdlib only), optionally `docker` and `xk6` for custom runner images.
 - Kubernetes cluster with k6-operator 1.8.0 (Helm chart `grafana/k6-operator` 4.8.0).
 - Optional MCP servers: `grafana/mcp-k6`, Context7 (`/grafana/k6-docs`), `mcp-grafana`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

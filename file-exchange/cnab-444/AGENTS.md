@@ -3,6 +3,8 @@
 
 # cnab-444
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **generating, validating and inspecting CNAB 444 remessa files**
 in the layout of the ID Serviços Financeiros FIDC manual (*Manual CNAB ·
@@ -49,5 +51,7 @@ three companion subagents in `../../.claude/agents/` (`cnab-444-*`).
 ### External
 - `python3` ≥ 3.9 (stdlib only). Optional: Claude Code / opencode MCP
   registration of `tools/cnab444_mcp_server.py`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

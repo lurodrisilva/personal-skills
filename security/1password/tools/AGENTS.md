@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The executable half of the `1password` skill: a stdlib Python library and CLI that asks
 1Password CLI (`op`) for **metadata only**, an MCP stdio server that exposes the same functions
@@ -60,5 +62,7 @@ wired correctly" **without a secret value ever being printed or returned**.
 - `op` ≥ the version that provides `op environment secret list` for `env-names`; everything
   else works on older 2.x releases.
 - Python 3 standard library; `bash`; optional `git`, `ssh-add`, `claude` for the audit scripts.
+
+## Manual Notes
 
 <!-- MANUAL: -->

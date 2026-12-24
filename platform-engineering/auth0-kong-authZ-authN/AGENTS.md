@@ -3,6 +3,8 @@
 
 # auth0-kong-authZ-authN
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **authentication and authorization at a Kong API Gateway fronted by Auth0 as the OIDC Identity Provider**. Covers the Kong Gateway Enterprise `openid-connect` plugin against Auth0 tenants, the nine credential search modes, Auth0-specific quirks (`audience` parameter, trailing-slash issuer trap, RS256-only, namespaced custom claims), the four Auth0 application types (SPA / Regular Web App / Native / M2M), JWKS-not-introspection JWT verification, claim-driven authorization (`scopes_required` / `roles_required` / `groups_required` / `audience_required`), upstream header injection, session storage (cookie vs Redis), refresh-token rotation, server-side logout, and **Kong Gateway Operator (KGO)** + upstream Gateway API (`GatewayClass` / `Gateway` / `HTTPRoute` / `KongPlugin` / `KongConsumer` / `KongReferenceGrant`).
 
@@ -44,5 +46,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

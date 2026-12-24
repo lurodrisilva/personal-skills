@@ -3,6 +3,8 @@
 
 # shared-infra-change-control
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Change control for **infrastructure shared by more than one environment** (cluster, node pools, endpoint allowlist, NAT/egress, GitOps controller, CI runners, alert rules, identity tenant, shared charts) — change table from main, owner ok per row, executor plus independent reviewer in its own worktree, merge only on the exact approved head (`--match-head-commit`), squash-message check, apply only in the agreed window with a rollback per row; production-only changes do not touch staging.
 
@@ -36,5 +38,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only Kubernetes **security audit scripts** shipped with the
 `kubernetes-security` skill. Each is a small `bash` + `kubectl` wrapper that
@@ -52,5 +54,7 @@ RBAC.
 
 ### External
 - `kubectl` (read access to the target cluster) + POSIX `bash`/`awk`/`grep`. No other dependencies.
+
+## Manual Notes
 
 <!-- MANUAL: -->

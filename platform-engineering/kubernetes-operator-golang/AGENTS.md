@@ -3,6 +3,8 @@
 
 # kubernetes-operator-golang
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides building **production-grade Kubernetes Operators in Go** on
 **kubebuilder (go/v4) + controller-runtime**, with **Operator SDK** as the
@@ -94,5 +96,7 @@ None.
 None at runtime — this is documentation, not code. The skill *describes*
 kubebuilder / Operator SDK / controller-runtime / OLM / `opm` but does not depend
 on them being installed.
+
+## Manual Notes
 
 <!-- MANUAL: -->

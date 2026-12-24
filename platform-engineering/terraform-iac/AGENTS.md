@@ -3,6 +3,8 @@
 
 # terraform-iac
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **Infrastructure as Code with Terraform / OpenTofu** — declarative HCL2
 that provisions and manages infrastructure through a **plan → review → gated apply**
@@ -116,5 +118,7 @@ None at runtime — documentation. Describes Terraform / OpenTofu IaC; cites the
 Terraform + OpenTofu registries and docs. `tools/` scripts need only `terraform`
 (or `tofu`) + POSIX tools, run after a human `terraform init`. No `jq`. No version
 pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

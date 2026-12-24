@@ -3,6 +3,8 @@
 
 # wiremock-api-mocks
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides packaging and operating **WireMock as a shared, cluster-wide HTTP API mock server** delivered as a baseline addon (`addon_charts/wiremock/`) under the `addons-and-building-blocks` platform blueprint. Covers chart structure, `testing-system` namespace placement, single-replica `Recreate` rollout, NetworkPolicy gating by consumer label, and per-release stub registration via the WireMock Admin API. Defines the consumer-app surface — `mocks.wiremock.enabled` + `mocks.wiremock.stubs` in Helm values, three-line include of the `myorg.wiremock.*` library helpers — plus the `metadata.owner=<release>` tagging contract that makes atomic per-release replace work on a shared instance. Treats `WireMock.Net` as a separate, in-process tool for `dotnet test` only — never as the cluster image.
 
@@ -46,5 +48,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # karpenter-operations
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **Karpenter** — the just-in-time node-lifecycle autoscaler — across its
 **two first-class clouds, Amazon EKS and Azure AKS**. Karpenter provisions right-sized
@@ -94,5 +96,7 @@ node-lifecycle counterpart to the vendor-neutral `kubernetes-operations`.
 None at runtime — documentation. Describes Karpenter on EKS + AKS; cites `karpenter.sh/docs`
 and `learn.microsoft.com/azure/aks/node-auto-provisioning`. `tools/` scripts need only
 `kubectl` (cluster-reader RBAC) + POSIX tools. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

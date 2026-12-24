@@ -3,6 +3,8 @@
 
 # .github
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 GitHub platform configuration for the repository. Currently this is **CI only** —
 there are no issue templates, PR templates, `CODEOWNERS`, Dependabot config, or
@@ -53,5 +55,7 @@ None at this level — all content lives in `workflows/`.
 
 ### External
 - GitHub Actions — `actions/checkout@v4`, `mikefarah/yq@master`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

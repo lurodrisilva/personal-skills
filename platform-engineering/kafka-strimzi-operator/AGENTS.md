@@ -3,6 +3,8 @@
 
 # kafka-strimzi-operator
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring, reviewing, deploying, sizing, tuning, and **performance-testing** Apache Kafka on Kubernetes via the **Strimzi operator**. Encodes the KRaft-only mental model (no ZooKeeper, controller + broker `KafkaNodePool` role split), the exact `BrokerCapacity` API contract (`cpu` / `inboundNetwork` / `outboundNetwork` regex patterns and `overrides` schema), the `cruiseControl.brokerCapacity` ⇔ `KafkaNodePool.spec.resources.limits` 1:1 mirroring rule, listener selection during synthetic load (in-cluster `internal` + plaintext for the headline run; TLS/SCRAM measured separately), perf-grade storage choices (`persistent-claim` / `jbod` on Premium SSD v2 / gp3 / hyperdisk), Cruise Control optimisation goals + `KafkaRebalance` modes, `KafkaTopic` / `KafkaUser` / quotas, and the **60–80% saturation-band tier ladder** (Bronze → Platinum+) applied to Kafka's four limiting resources (CPU, network-in, network-out, log disk). Also covers `hex-scaffold` Kafka inbound (`Adapters.Inbound` `BackgroundService` consumer) and outbound (`Adapters.Outbound` `Confluent.Kafka` producer) integration for perf hardening.
 
@@ -47,5 +49,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code. The skill *describes* Strimzi 0.46+ / Kafka 4.0+ / Cruise Control / Drain Cleaner / `xk6-kafka` / `Confluent.Kafka` but does not depend on them being installed.
+
+## Manual Notes
 
 <!-- MANUAL: -->

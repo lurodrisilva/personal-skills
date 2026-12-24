@@ -1,4 +1,4 @@
-<!-- Generated: 2026-04-25 | Updated: 2026-12-13 | DEEPINIT: 2026-12-13 -->
+<!-- Generated: 2026-04-25 | Updated: 2026-12-24 | DEEPINIT: 2026-12-24 -->
 
 # personal-skills
 
@@ -30,6 +30,8 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
 | `.claude/` | Repo-scoped Claude Code config — committed subagent definitions that skills orchestrate, plus local-only settings (see `.claude/AGENTS.md`) |
 | `.github/` | GitHub platform config — CI only; the `validate-skills.sh` gate on every push and PR (see `.github/AGENTS.md`) |
 | `.tokensave/` | Committed state for the third-party `tokensave` indexing tool — machine-written, never hand-edited, read by nothing in this repo (see `.tokensave/AGENTS.md`) |
+| `graphify-out/` | Generated knowledge graph of this repository (`graph.json`, `graph.html`, `GRAPH_REPORT.md`, `manifest.json`, `cache/`), written by the `graphify` tool. Never hand-edited; refresh it with `/graphify --update`. Query it with `graphify query "<question>"`. Generated output, so it has no `AGENTS.md` |
+| `supabase/` | Supabase CLI scaffold (`config.toml`, `.gitignore`); not a skill domain and referenced by nothing else in the repo (see `supabase/AGENTS.md`) |
 
 ## For AI Agents
 
@@ -48,7 +50,12 @@ Distribution repository for **Claude Code / opencode skills**. Each leaf directo
   comment naming its parent — the literal form is `Parent:` followed by the relative
   path, normally `../AGENTS.md`. (It is spelled out rather than shown verbatim here
   because tooling detects parents with a plain `grep` for that comment, and a literal
-  example in this file would make the root look like a child.) A directory that is
+  example in this file would make the root look like a child.) Claude Code strips HTML
+  comments before a memory file reaches the model, so each child also repeats the parent
+  as a visible `Parent context` line under its title, and keeps a visible `Manual Notes`
+  heading above the manual-notes comment. Keep both forms in step. A `references/`
+  directory is documented in its skill's own `AGENTS.md` rather than in one of its own.
+  A directory that is
   empty, or that holds only
   git-ignored local state (e.g. `engineering/.claude/`, which contains just an ignored
   `settings.local.json`), intentionally gets **no** `AGENTS.md` — don't "fix" those as

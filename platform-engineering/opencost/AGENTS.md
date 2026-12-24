@@ -3,6 +3,8 @@
 
 # opencost
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The `opencost` skill — the **measurement plane** for Kubernetes cost. It covers
 **OpenCost the tool**: deploying it (Helm / manifest / Docker / exporter-only), wiring
@@ -97,5 +99,7 @@ on, and insists the number be qualified.
 - OpenCost (CNCF) — `opencost.io/docs`, `opencost/opencost`, `opencost/opencost-helm-chart`.
 - Prometheus (+ optional Thanos / Cortex / Mimir for multi-cluster).
 - `kubectl`, `helm`, `curl`, optional `jq` and the `kubectl cost` krew plugin.
+
+## Manual Notes
 
 <!-- MANUAL: -->

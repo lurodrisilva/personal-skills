@@ -3,6 +3,8 @@
 
 # twilio-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Twilio outbound adapter playbook covering SendGrid (email), Programmable Messaging (SMS / WhatsApp), webhook signature validation, error handling, and a Go hexagonal integration blueprint.
 
@@ -44,5 +46,7 @@ Twilio outbound adapter playbook covering SendGrid (email), Programmable Messagi
 
 ### External
 - None at runtime - this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

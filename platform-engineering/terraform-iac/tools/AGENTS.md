@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Terraform / OpenTofu triage scripts** shipped with the `terraform-iac`
 skill. Each is a small `bash` + `terraform` (falling back to `tofu`) wrapper that
@@ -74,5 +76,7 @@ and must be run **after a human has run `terraform init`**.
 - `terraform` (or OpenTofu `tofu`) on `PATH`, with provider read access to the
   configured backend/state, run after a human `terraform init` + POSIX `bash`/`grep`/
   `awk`. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # github-cli
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for the **GitHub CLI (`gh`)** — the GitHub sibling of the `aws-cli` / `azure-cli`
 skills, authored as a **distinguished Platform / DevEx Engineer's playbook**. Owns the `gh`
@@ -108,5 +110,7 @@ per-command pages, the GitHub Actions `GITHUB_TOKEN` docs, and the GitHub repos 
 `github/github-mcp-server`). `tools/` scripts need only `gh` (a repo-read token for the inventory
 script; a valid login for the auth check; nothing for the local config audit) + POSIX tools. No
 external `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # alert-triage
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-first triage for **Prometheus / Alertmanager alerts** on Kubernetes — read the alert and the rule (`expr`, `for:`) from main, correlate firing/resolved times with audit-log events (evictions, recreations, actor), separate "pod present but not scraped" from "pod absent", find the number that explains the duration, then a change table with owner ok per row, independent review, and progress in the alert's thread; fix the cause, not `for:`.
 
@@ -36,5 +38,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

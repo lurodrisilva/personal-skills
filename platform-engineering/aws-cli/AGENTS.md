@@ -3,6 +3,8 @@
 
 # aws-cli
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **AWS CLI v2** usage — interactive ops, Makefile glue, CI pipelines, EKS bootstraps, S3 sync jobs, CloudFormation deploys, Lambda invocations, IAM/STS surgery. Covers the **command-structure contract** (positional `aws <global-options> <command> <subcommand>`, last-value-wins exclusive parameters), the **two-file config model** (`~/.aws/credentials` vs `~/.aws/config` — `[profilename]` vs `[profile profilename]` syntax, `[default]` in both), the **credential resolution order** (CLI args → env vars → web-identity → SSO → process → shared files → container → IMDSv2), the **environment + global flag surface**, **JMESPath `--query`**, the `file://` vs `fileb://` text-vs-binary split, **pagination** (`--max-items` truncation re-emits `NextToken`, `--page-size` per-call, `--no-paginate`), **waiters** (`aws … wait`) over `sleep` loops, the `aws s3` (high-level) vs `aws s3api` (raw API) split, the SSO / IRSA / OIDC identity surface, retry modes, endpoint overrides, and CI hardening (`--no-cli-pager`, `--output json`).
 
@@ -44,5 +46,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

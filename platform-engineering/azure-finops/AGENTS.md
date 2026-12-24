@@ -3,6 +3,8 @@
 
 # azure-finops
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **FinOps on Microsoft Azure** — cloud financial management that maximizes the
 **business value** of cloud spend rather than merely cutting it. Owns the operating
@@ -104,5 +106,7 @@ None at runtime — documentation. Describes Azure FinOps; cites Microsoft Learn
 (`learn.microsoft.com/cloud-computing/finops`, WAF cost optimization) and
 `focus.finops.org`. `tools/` scripts need only `az` (Cost Management Reader + Reader RBAC,
 `resource-graph` + `costmanagement` extensions) + POSIX tools. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

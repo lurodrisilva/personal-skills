@@ -3,6 +3,8 @@
 
 # clicksign-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Clicksign REST API v3 (JSON:API) e-signature integration — envelope lifecycle (create, documents, signers, requirements, activate), 32 webhook events with HMAC-checked non-JSON:API payloads correlated on `document.key`, rate limits, error handling, a generic Go adapter blueprint, and LGPD handling of signer data.
 
@@ -41,5 +43,7 @@ Clicksign REST API v3 (JSON:API) e-signature integration — envelope lifecycle 
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

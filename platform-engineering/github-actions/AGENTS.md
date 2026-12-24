@@ -3,6 +3,8 @@
 
 # github-actions
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing GitHub Actions workflows (`.github/workflows/*.yml`), composite + JavaScript actions (`action.yml`), and anything under `.github/`. Synthesizes the official GitHub Actions reference (workflow syntax, contexts + expressions, workflow commands, dependency caching) with the artifact-attestation security track (build provenance, SBOM, generic attestations, SLSA Build L3, Sigstore policy-controller enforcement) into opinionated rules: floor-level `permissions:`, SHA-pinning third-party actions, OIDC federation instead of long-lived secrets, environment-protected production deploys, script-injection-safe `run:` steps via `env:`, and attested release artifacts.
 
@@ -40,5 +42,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

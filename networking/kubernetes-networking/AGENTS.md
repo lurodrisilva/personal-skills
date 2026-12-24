@@ -3,6 +3,8 @@
 
 # kubernetes-networking
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides the **Kubernetes networking plane** — the pod network model,
 the CNI, Services/kube-proxy/DNS, and **Calico** as the featured CNI in depth:
@@ -72,5 +74,7 @@ None at runtime — this is documentation. The skill *describes* Kubernetes
 networking + Calico (`calicoctl`, the Tigera operator, BIRD/Felix, the CRDs) but
 does not depend on them being installed in this repo. Cites
 **docs.tigera.io/calico/latest** + kubernetes.io networking docs.
+
+## Manual Notes
 
 <!-- MANUAL: -->

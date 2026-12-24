@@ -3,6 +3,8 @@
 
 # ai/supermemory
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **Supermemory** (supermemory.ai) — the memory/context API used to
 give AI applications and agentic workflows persistent, multi-tenant memory.
@@ -72,3 +74,7 @@ bash -n ai/supermemory/tools/*.sh
   `github.com/supermemoryai/claude-supermemory`,
   hosted MCP `https://mcp.supermemory.ai/mcp`,
   Docs MCP `https://supermemory.ai/docs/mcp`.
+
+## Manual Notes
+
+<!-- MANUAL: -->

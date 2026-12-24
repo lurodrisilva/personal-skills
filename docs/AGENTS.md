@@ -1,7 +1,9 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-12-13 | Updated: 2026-12-13 -->
+<!-- Generated: 2026-12-13 | Updated: 2026-12-24 -->
 
 # docs
+
+**Parent context:** `../AGENTS.md`
 
 ## Purpose
 Installation documentation for the skills in this repository. This is reader-facing Markdown only. `docs/` is **not** a skill domain, it is not in `scripts/validate-skills.sh`'s `DOMAIN_DIRS`, and it contains no `SKILL.md`. The root `README.md` links here from its **Installation** section and from the **install** link in every skill row.
@@ -15,6 +17,8 @@ Installation documentation for the skills in this repository. This is reader-fac
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
+| `mcp/` | The MCP server reference page (see `mcp/AGENTS.md`) |
+| `skills/` | Per-skill install pages grouped by domain (see `skills/AGENTS.md`) |
 | `skills/<domain>/` | One install page per skill, named after the skill **directory** (not its frontmatter name), e.g. `skills/platform-engineering/k3s.md`. Fixed headings: What gets installed, Prerequisites, Install the skill, Install the subagents, Tools, MCP servers, Verify, Update and uninstall, References |
 
 ## For AI Agents
@@ -41,5 +45,7 @@ find docs -name '*.md' | while read f; do grep -o '](\.[^)]*)\|](docs[^)]*)\|]([
 ### External
 - [`skills` CLI](https://github.com/vercel-labs/skills) (`npx skills`)
 - Claude Code `claude mcp` commands
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # azure-cosmosdb-mongo-vcore
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Knowledge directory for **Azure Cosmos DB for MongoDB vCore** (`Microsoft.DocumentDB/mongoClusters`) provisioning, private-endpoint binding, and connectivity verification. Currently ships only two **companion expertise notes** that capture standalone debugging insights discovered during PE-DNS automation work — no full Distinguished Platform Engineer's Playbook `SKILL.md` exists yet. The expertise notes use the alternative `triggers:` frontmatter schema (auto-load on phrase match) rather than the SKILL.md contract, and each documents a single load-bearing trap with recognition pattern + corrective approach + worked example.
 
@@ -47,5 +49,7 @@ None.
 
 ### External
 None at runtime — these are documentation, not code. The notes *describe* usage of `az network private-endpoint dns-zone-group {show,list,create}`, `az cosmosdb mongocluster show`, `nc` (netcat), `kubectl exec`, `mongosh`, the `mongodb+srv://` driver SRV-resolution behavior, and Azure Private DNS zones bound to Private Endpoints — but ship no executable artifacts.
+
+## Manual Notes
 
 <!-- MANUAL: -->

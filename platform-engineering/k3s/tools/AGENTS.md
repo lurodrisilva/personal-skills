@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The executable half of the `k3s` skill: a read-only host preflight for a would-be K3s node, a
 read-only cluster doctor, a stdlib Python library and CLI that lints `config.yaml` /
@@ -76,5 +78,7 @@ bash platform-engineering/k3s/tools/k3s-doctor.sh; echo $?                    # 
   meaningful preflight.
 - MCP registration:
   `claude mcp add --scope user -e K3S_GUARD_ROOT=/ABSOLUTE/PATH/TO/CONFIGS k3s-guard -- python3 /ABSOLUTE/PATH/platform-engineering/k3s/tools/k3s_mcp_server.py`
+
+## Manual Notes
 
 <!-- MANUAL: -->

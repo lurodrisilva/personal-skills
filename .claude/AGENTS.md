@@ -1,7 +1,9 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-28 | Updated: 2026-06-29 -->
+<!-- Generated: 2026-06-28 | Updated: 2026-12-24 -->
 
 # .claude
+
+**Parent context:** `../AGENTS.md`
 
 ## Purpose
 Repo-scoped Claude Code configuration for this skills distribution. Holds
@@ -12,12 +14,15 @@ that ships first-class Claude Code artifacts other than `SKILL.md` files.
 ## Key Files
 | File | Description |
 |------|-------------|
+| `CLAUDE.md` | oh-my-claudecode orchestration instructions between `OMC:START` / `OMC:END` markers. **Machine-written** by the OMC plugin setup; do not hand-edit inside the markers |
+| `settings.json` | Tracked project settings: one `PreToolUse` hook on `Bash` that, for search commands (`grep`, `rg`, `find`, `fd`, `ack`, `ag`) and when `graphify-out/graph.json` exists, reminds the agent to use `graphify query` |
 | `settings.local.json` | Per-clone local Claude Code settings — **git-ignored** (via the user's global ignore); do not rely on it being present or commit it |
 
 ## Subdirectories
 | Directory | Purpose |
 |-----------|---------|
 | `agents/` | Committed Claude Code subagent definitions, orchestrated by skills (see `agents/AGENTS.md`) |
+| `skills/wiki/` | A single `SKILL.md`: the compact registry shim the OMC plugin writes for its `wiki` skill (it points at the plugin's full body). Machine-written, not a skill of this repository, so it has no `AGENTS.md` |
 
 ## For AI Agents
 
@@ -63,5 +68,7 @@ that ships first-class Claude Code artifacts other than `SKILL.md` files.
 
 ### External
 - Claude Code — the runtime that loads subagent definitions from `.claude/agents/`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

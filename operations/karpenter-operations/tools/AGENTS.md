@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Karpenter triage scripts** (EKS + AKS) shipped with the
 `karpenter-operations` skill. Each is a small `bash` + `kubectl` wrapper that
@@ -59,5 +61,7 @@ labels are shared); `karpenter-health.sh` additionally probes both provider CRDs
 - `kubectl` (read access to the target cluster, incl. `karpenter.sh`,
   `karpenter.k8s.aws`, and/or `karpenter.azure.com` CRDs) + POSIX
   `bash`/`awk`/`grep`/`sort`/`uniq`. No other dependencies.
+
+## Manual Notes
 
 <!-- MANUAL: -->

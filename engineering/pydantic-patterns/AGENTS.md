@@ -3,6 +3,8 @@
 
 # pydantic-patterns
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 **Pydantic v2** patterns — field and model validators, model inheritance, discriminated unions, custom/annotated types, serialization and computed fields, settings, FastAPI/SQLAlchemy integration, and migration from v1.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

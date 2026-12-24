@@ -3,6 +3,8 @@
 
 # networking
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Networking-plane skills — the **fifth** CI-validated domain, parallel to
 `coding/`, `platform-engineering/`, `operations/`, and `security/`. This domain
@@ -64,5 +66,7 @@ None at this level — all content lives in subdirectories.
 - `../README.md` — references each skill in the "Networking" table; rename → README update required.
 - `../.claude/agents/` — the companion networking subagent team (`k8s-network-fundamentals`, `calico-architect`, `calico-ipam-bgp`, `calico-policy-author`, `calico-troubleshooter`).
 - `../operations/kubernetes-operations/` & `../security/kubernetes-security/` — the debug / security-strategy counterparts this domain cross-references to keep boundaries sharp.
+
+## Manual Notes
 
 <!-- MANUAL: -->

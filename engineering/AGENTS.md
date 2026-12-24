@@ -3,6 +3,8 @@
 
 # engineering
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Application-development skills — language, framework, build-tooling and performance-testing guidance that Claude Code / opencode auto-loads when a project matches the skill's description. Each subdirectory contains exactly one `SKILL.md`. Walked by `scripts/validate-skills.sh` (`DOMAIN_DIRS`) — every skill here is enforced by CI.
 
@@ -47,5 +49,7 @@ None at this level — all content lives in subdirectories.
 - `../scripts/validate-skills.sh` — enforces the SKILL.md contract on every file in this tree.
 - `../.claude/agents/k6-*.md` — the 5 companion subagents of `load-tests/`.
 - `../README.md` — references each skill in the "Engineering" table; rename → README update required.
+
+## Manual Notes
 
 <!-- MANUAL: -->

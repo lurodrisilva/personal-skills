@@ -3,6 +3,8 @@
 
 # dotnet-hex-clean
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides .NET Clean Architecture work following the **Ardalis Clean Architecture template**. Covers aggregates, value objects (Vogen), CQRS use cases (Mediator), FastEndpoints API (REPR pattern), EF Core configuration, domain events, specifications, and DI registration with strict layering and dependency inversion. Note: directory is `dotnet-hex-clean/` but the skill's `name:` frontmatter is `dotnet-clean-arch` — both are valid; the validator does not require alignment between directory and `name:`.
 
@@ -38,5 +40,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

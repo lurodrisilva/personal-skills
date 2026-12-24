@@ -3,6 +3,8 @@
 
 # aws-finops
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **FinOps on Amazon Web Services** — cloud financial management that maximizes
 the **business value** of cloud spend rather than merely cutting it. Owns the operating
@@ -110,5 +112,7 @@ None at runtime — documentation. Describes AWS FinOps; cites the AWS docs
 Agent) and `focus.finops.org`. `tools/` scripts need only `aws` (billing / Cost Explorer
 read-only + EC2/ELB describe RBAC; Cost Optimization Hub opted in) + POSIX tools. No
 version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

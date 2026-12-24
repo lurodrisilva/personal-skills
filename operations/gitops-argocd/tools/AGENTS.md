@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Argo CD GitOps triage scripts** shipped with the `gitops-argocd` skill. Each
 is a small `bash` + `kubectl` wrapper that answers one delivery question about a fleet of
@@ -72,5 +74,7 @@ alternative is noted in a comment); the scripts themselves use only `kubectl`.
 - `kubectl` (read access to `applications.argoproj.io` cluster-wide) + POSIX
   `bash`/`awk`/`sort`/`uniq`. The `argocd` CLI is optional (read-only alternatives only).
   No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # serpro-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Serpro APIs — Consulta CNPJ (Básica/QSA/Empresa tiers, official RFB cadastral source) and Datavalid V4 (PF identity validation) — with the shared OAuth2 Consumer Key/Secret token mint, 1h Bearer cache and refresh-on-401, trial-vs-production host separation, pricing snapshot, and a generic Go adapter blueprint.
 
@@ -40,5 +42,7 @@ Serpro APIs — Consulta CNPJ (Básica/QSA/Empresa tiers, official RFB cadastral
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

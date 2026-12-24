@@ -3,6 +3,8 @@
 
 # operations
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Day-2 / SRE skills for **operating running systems** — the third CI-validated
 domain, parallel to `coding/` (build apps) and `platform-engineering/` (build
@@ -73,5 +75,7 @@ None at this level — all content lives in subdirectories.
 - `../README.md` — references each skill in the "Operations" table; rename → README update required.
 - `../.claude/agents/` — the companion subagent teams that `kubernetes-operations` (`k8s-*`), `karpenter-operations` (`karpenter-*`), `azure-sre-agent` (`azure-sre-*`), `kubernetes-finops` (`k8s-cost-*` / `k8s-rightsizer` / `k8s-waste-hunter`), `gitops-argocd` (`argocd-*` / `flux-gitops-operator`), and `observability-stack` (`prometheus-rules-author` / `otel-collector-engineer` / `loki-tempo-correlation` / `grafana-dashboard-author` / `slo-alerting-engineer`) orchestrate.
 - `../CLAUDE.md` — authoritative SKILL.md contract and repo layout.
+
+## Manual Notes
 
 <!-- MANUAL: -->

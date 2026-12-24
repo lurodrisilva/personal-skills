@@ -3,6 +3,8 @@
 
 # file-exchange
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 File-format / interchange-layout skills — guidance and tooling for
 **generating and validating files exchanged with banks, custodians and
@@ -41,5 +43,7 @@ None at this level — all content lives in subdirectories.
 ### Internal
 - `../.claude/agents/cnab-444-*.md` — the CNAB-444 team (generator,
   auditor, instructions operator).
+
+## Manual Notes
 
 <!-- MANUAL: -->

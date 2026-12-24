@@ -3,6 +3,8 @@
 
 # langgraph-agent
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 **LangGraph** agents — `StateGraph` structure, typed state and reducers, tool nodes, conditional routing, checkpointing/persistence, human-in-the-loop interrupts, multi-agent patterns, streaming, and deployment.
 
@@ -36,5 +38,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

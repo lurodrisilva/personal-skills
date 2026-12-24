@@ -3,6 +3,8 @@
 
 # addons-and-building-blocks
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **layered Kubernetes platform blueprints**: baseline cluster addons (ArgoCD App-of-Apps with `base_chart/` + `addon_charts/*`), shared Helm library charts (`myorg.*` / `plat-net.*` helpers), and application-level building blocks (databases on CloudNativePG, caches via Crossplane `RedisCache`, …). Covers OCI chart distribution (`oci://ghcr.io/<org>/helm-charts`), ArgoCD `Application` templates with sync waves + `ServerSideApply` + `ignoreDifferences`, the wrapper-chart `tests/chart/` helm-unittest pattern, the four-tier validation gate (`yamllint` → `helm lint` → `helm-unittest` → `kubeconform`), and the Terraform + Terratest AKS foundation that bootstraps ArgoCD.
 
@@ -42,5 +44,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

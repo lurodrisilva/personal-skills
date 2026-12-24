@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Azure CLI triage scripts** shipped with the `azure-cli` skill. Each is a small
 `bash` + `az` wrapper that answers one question about the *local* CLI setup or the *estate* —
@@ -53,5 +55,7 @@ identity check needs only a valid `az login`; the config audit needs no Azure RB
 - Header block (purpose + read-only + RBAC + "review before running") → `set -euo pipefail`
   → `command -v az` guard → env-overridable scope → sectioned read-only `az … --query … -o
   table` output with graceful `|| echo "(unavailable)"` fallbacks.
+
+## Manual Notes
 
 <!-- MANUAL: -->

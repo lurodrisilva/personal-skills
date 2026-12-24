@@ -3,6 +3,8 @@
 
 # dynatrace
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides working with **Dynatrace** programmatically across its whole
 surface: the Dynatrace API + authentication, **DQL** queries on **Grail**,
@@ -91,5 +93,7 @@ None.
 None at runtime — this is documentation, not code. The skill *describes* the
 Dynatrace API / DQL / OTLP / `da-aws` / Terraform provider / Monaco but does not
 depend on them being installed in this repo.
+
+## Manual Notes
 
 <!-- MANUAL: -->

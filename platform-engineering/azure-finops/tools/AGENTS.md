@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Azure FinOps triage scripts** shipped with the `azure-finops` skill. Each
 is a small `bash` + `az` wrapper that answers one cost question — where spend goes,
@@ -62,5 +64,7 @@ delete. They need only reader RBAC (**Cost Management Reader** + **Reader**).
 ### External
 - `az` CLI (reader RBAC over Cost Management + resources), the `resource-graph` and
   `costmanagement` extensions, and POSIX `bash`/`grep`. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

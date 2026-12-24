@@ -3,6 +3,8 @@
 
 # create-makefiles
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring and reviewing GNU Make `Makefile`, `GNUmakefile`, and `*.mk` files. Encodes safe shell defaults, self-documenting help targets, variable flavors, pattern rules, automatic variables, phony targets, parallel execution, portability traps, and per-language templates (Go, Node, Python, .NET, C/C++). Frames Make as a **unified task-runner** wrapping native tools (`go`, `cargo`, `npm`, `dotnet`, `pytest`, `docker`), never replacing them.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

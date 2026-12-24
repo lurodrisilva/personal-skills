@@ -3,6 +3,8 @@
 
 # gitops-argocd
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **GitOps continuous delivery on Kubernetes** with **Argo CD** (primary) and
 **Flux** (the sibling toolchain). GitOps is an operating model: a Git repository is the
@@ -115,5 +117,7 @@ docs (`argo-cd.readthedocs.io`), Argo Rollouts / Image Updater docs, and the Flu
 (`fluxcd.io`). `tools/` scripts need only `kubectl` (cluster-reader RBAC over
 `applications.argoproj.io`) + POSIX tools; the `argocd` CLI is optional (read-only). No
 version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

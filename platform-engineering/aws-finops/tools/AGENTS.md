@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **AWS FinOps triage scripts** shipped with the `aws-finops` skill. Each is a
 small `bash` + `aws` wrapper that answers one cost question — where spend goes, what
@@ -65,5 +67,7 @@ billed ~$0.01 each.
 ### External
 - `aws` CLI (billing / Cost Explorer read-only + EC2/ELB describe; Cost Optimization
   Hub opted in) + POSIX `bash`/`date`. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->
