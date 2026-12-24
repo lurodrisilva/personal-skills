@@ -3,6 +3,8 @@
 
 # k3s
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 
 Skill for **installing, operating and hardening K3s**, the lightweight CNCF-conformant Kubernetes distribution. It covers the full loop: requirements and install (`get.k3s.io`, `INSTALL_K3S_*` pinning, `/etc/rancher/k3s/config.yaml` + `config.yaml.d`, tokens, `registries.yaml`, Spegel, air-gap, server roles, uninstall), HA and datastore (SQLite vs embedded etcd vs external DB, fixed registration address + `--tls-san`, must-match server flags, etcd snapshots to disk or S3, `--cluster-reset` restore), networking and bundled add-ons (CIDRs, flannel backends, dual-stack, CoreDNS, Traefik via `HelmChartConfig`, ServiceLB, the embedded NetworkPolicy controller, the Helm controller, local-path storage), upgrades and security (channels, `system-upgrade-controller` Plans, rollback, secrets encryption, certificate and token rotation, CIS hardening), troubleshooting, and the k3s-side prerequisites for k6-operator performance tests. Versions pinned: K3s `v1.37.3+k3s1`, k6-operator 1.8.0, Helm chart 4.8.0 (last verified 2026-12-13). k6-operator is this cluster's chosen load-test standard; the k3s docs do not mention k6, and k6 itself (scripts, `TestRun`, results, CI) belongs to `engineering/load-tests`.
@@ -82,5 +84,7 @@ Defined in `../../.claude/agents/`:
 - A Linux host per node (systemd or openrc); Kubernetes cluster for the doctor and template dry-runs.
 - k6-operator 1.8.0 (Helm chart `grafana/k6-operator` 4.8.0) installed through the k3s Helm controller.
 - Optional MCP server: `k3s-guard` (`tools/k3s_mcp_server.py`, read-only).
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # serasa-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Integration playbook for **Serasa Experian**, the Brazilian PJ credit bureau — Consulta CNPJ, Score Positivo PJ (0–1000), negativações, "Serasa Recomenda", Score e Atributos via API, the two API generations (REST developer portal vs legacy SOAP), usuário/senha auth over TLS 1.2+, contract-only pricing, and a Go `CreditBureau` port/adapter blueprint where the fallback to a second bureau lives in the use case.
 
@@ -40,5 +42,7 @@ Integration playbook for **Serasa Experian**, the Brazilian PJ credit bureau —
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

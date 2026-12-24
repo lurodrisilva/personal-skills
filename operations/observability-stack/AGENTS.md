@@ -3,6 +3,8 @@
 
 # observability-stack
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **vendor-neutral, open-source observability** — the Prometheus / Grafana /
 OpenTelemetry / Loki / Tempo / Alertmanager stack (the Grafana **LGTM** framing) — plus
@@ -111,5 +113,7 @@ Prometheus (`prometheus.io`), Grafana (`grafana.com`), and OpenTelemetry
 (`opentelemetry.io`) docs, plus Sloth / OpenSLO. `tools/` scripts need only `promtool`
 (Prometheus), `otelcol`/`otelcol-contrib` (OpenTelemetry Collector), and `amtool`
 (Alertmanager) — each optional, read-only — plus POSIX `bash`. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

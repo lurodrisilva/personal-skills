@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **observability config validators** shipped with the `observability-stack`
 skill. Each is a small `bash` wrapper around a stack CLI — `promtool` (Prometheus),
@@ -70,5 +72,7 @@ exit 0) so it degrades gracefully where the CLI isn't installed.
 - `promtool` (Prometheus), `otelcol`/`otelcol-contrib` (OpenTelemetry Collector), and
   `amtool` (Alertmanager) — each optional and read-only — plus POSIX `bash`. No `jq`.
   No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

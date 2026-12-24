@@ -3,6 +3,8 @@
 
 # docker-compose
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 **Docker Compose** for local development — multi-service orchestration, healthchecks and `depends_on` conditions, volumes, networking, profiles, environment and secrets handling, override files, and production-ready patterns following the Compose Specification.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

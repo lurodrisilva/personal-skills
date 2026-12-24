@@ -3,6 +3,8 @@
 
 # cloudnative-pg-operations
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Day-2 operations for **CloudNativePG** clusters — shutdown timing (`smartShutdownTimeout` default 180 s before 1.31.0, 0 from 1.31.0; `stopDelay` must exceed it), `inheritedMetadata` patched onto running pods in place, single-instance clusters vs node disruption (no PDB on one instance; `karpenter.sh/do-not-disrupt`), `kubectl cnpg restart` restarts in place, 2+ instances in production, and pointers for backup/restore and connections.
 
@@ -36,5 +38,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

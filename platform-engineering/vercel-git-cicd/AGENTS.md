@@ -3,6 +3,8 @@
 
 # vercel-git-cicd
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The `vercel-git-cicd` skill — an operator's playbook for the **Git↔Vercel
 seam** documented under `vercel.com/docs/git`: connecting repositories
@@ -98,5 +100,7 @@ Actions workflow YAML beyond the Vercel steps hands off to
   `deploy-hooks`), `openapi.vercel.sh`, `api.vercel.com`.
 - Azure DevOps — the Vercel Deployment Extension (Visual Studio marketplace).
 - `curl`, `jq` (required by the API scripts), `git` (the local dry-run).
+
+## Manual Notes
 
 <!-- MANUAL: -->

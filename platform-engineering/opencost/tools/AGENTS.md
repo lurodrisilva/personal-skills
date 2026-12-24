@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **OpenCost triage scripts** shipped with the `opencost` skill. Each is a
 small `bash` + `kubectl` + `curl` wrapper that answers one question about an OpenCost
@@ -75,5 +77,7 @@ delivered through Helm values in Git.
 - `curl` — OpenCost API and Prometheus query reads.
 - `jq` (optional) — JSON summarization; scripts fall back to raw output.
 - A running OpenCost deployment and a Prometheus that scrapes it.
+
+## Manual Notes
 
 <!-- MANUAL: -->

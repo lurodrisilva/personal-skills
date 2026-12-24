@@ -3,6 +3,8 @@
 
 # kusto-kql-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides every script, dashboard, alert, library, or CI gate that talks to a **Kusto** engine — Azure Data Explorer (ADX), Microsoft Fabric Eventhouse / KQL DB, Azure Monitor Log Analytics, Application Insights (workspace-based or classic), and Microsoft Sentinel — over its **REST surface** and via **KQL** itself. Covers the five engine endpoints (`/v1/rest/{query,mgmt,ingest}` plus `/v2/rest/query`) and the separate Data Management endpoint with the `ingest-` host prefix; the four service-specific base URLs (`kusto.windows.net`, `kusto.fabric.microsoft.com`, `api.loganalytics.io`, `api.applicationinsights.io`) and their OAuth audience strings; the request body schema (`db` / `csl` / `properties.Options` / `properties.Parameters`); the full request-property catalogue (`servertimeout`, `truncationmaxrecords`, `truncationmaxsize`, `notruncation`, `results_progressive_enabled`, `query_now`, `query_datetimescope_*`, `query_consistency`, `request_readonly[_hardline]`, `request_external_data_disabled`, `validatepermissions`, `query_results_cache_*`); the v1-vs-v2 response shapes (Tables array vs frame protocol with `DataSetHeader` / `TableHeader` / `TableFragment {DataAppend|DataReplace}` / `TableProgress` / `TableCompletion` / `DataTable` / `DataSetCompletion`); the `TableKind` enum; the **three-layer error model** (HTTP 4xx/5xx with `OneApiErrors`, **200 OK with `DataSetCompletion.HasErrors=true`**, in-band per-row errors via `results_error_reporting_placement`); KQL essentials (case sensitivity, pipe data flow, `;`-separated statements, `.`-prefixed management commands, read-only by default); the operator + aggregation + time-series catalogue; the **`innerunique` join trap**; the standalone parser library (`Microsoft.Azure.Kusto.Language` Apache-2.0, `KustoCode.Parse[AndAnalyze]`, the Symbol hierarchy `ClusterSymbol → DatabaseSymbol → TableSymbol → ColumnSymbol/FunctionSymbol`, `Kusto.Toolkit` for live-schema loading); and the cross-language SDK family (`Microsoft.Azure.Kusto.Data/.Ingest/.Tools`, `azure-kusto-data` for Python/Java/Node/Go, `azure-monitor-query` for Log Analytics).
 
@@ -46,5 +48,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code. The skill *describes* usage of the Kusto REST API (`/v1/rest/query`, `/v2/rest/query`, `/v1/rest/mgmt`, `/v1/rest/ingest`), Log Analytics REST (`/v1/workspaces/{id}/query`), Azure CLI (`az monitor log-analytics query`, `az account get-access-token`), MSAL auth flows, the .NET SDKs (`Microsoft.Azure.Kusto.Data`, `.Ingest`, `.Tools`, `Microsoft.Azure.Kusto.Language`, `Kusto.Toolkit`), and the cross-language SDKs (`azure-kusto-data` for Python/Java/Node/Go, `azure-monitor-query`), but ships no executable artifacts.
+
+## Manual Notes
 
 <!-- MANUAL: -->

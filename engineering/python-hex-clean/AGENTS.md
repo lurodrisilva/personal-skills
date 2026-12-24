@@ -3,6 +3,8 @@
 
 # python-hex-clean
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Python **Hexagonal / Clean Architecture** with FastAPI — aggregates and value objects, CQRS use cases, ports/adapters, FastAPI routers as driving adapters, SQLAlchemy/Redis infrastructure, dependency inversion, and idiomatic Python style (PEP 8, typing, error handling, testing).
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # obsidian-brain
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Sets up an **Obsidian vault as an LLM-maintained knowledge base** — scaffolds the directory structure, generates 8 operational sub-skills (ingest, query, lint, cross-link, status, export, context, bridge) inside the vault, and writes an `AGENTS.md` that teaches any coding agent how to operate it. Typed semantic relations, compass files, and a code-KB bridge.
 
@@ -38,5 +40,7 @@ Sets up an **Obsidian vault as an LLM-maintained knowledge base** — scaffolds 
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

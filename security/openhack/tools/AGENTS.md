@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The executable half of the `openhack` skill: a stdlib Python library and CLI around the
 `openhack` binary and its saved reports, an MCP stdio server that exposes the same functions to
@@ -67,5 +69,7 @@ value ever being printed or returned**.
 - `openhack` on `PATH` for `doctor`, `openhack_status` and `openhack_scans`; everything that
   takes a report file or a brief works without it.
 - Optional `docker` for the readiness line.
+
+## Manual Notes
 
 <!-- MANUAL: -->

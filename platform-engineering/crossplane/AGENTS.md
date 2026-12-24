@@ -3,6 +3,8 @@
 
 # crossplane
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides **building and operating a Crossplane control plane** —
 extending the Kubernetes API into a self-service platform API. Covers the full
@@ -101,5 +103,7 @@ migration flagged inline.
 None at runtime — this is documentation, not code. The skill *describes*
 Crossplane v2 / the `crossplane` CLI / Upbound providers + functions but does not
 depend on them being installed in this repo.
+
+## Manual Notes
 
 <!-- MANUAL: -->

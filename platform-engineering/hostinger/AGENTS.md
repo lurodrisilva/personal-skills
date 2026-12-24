@@ -3,6 +3,8 @@
 
 # hostinger
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 
 Skill for **operating Hostinger through its official CLI, REST API and MCP server**. It covers the full loop: CLI install and auth (brew / `install.sh` / `install.ps1`, OAuth `auth login` vs `HOSTINGER_API_TOKEN`, `~/.hostinger.yaml` + `HOSTINGER_*` env, `hapi` migration, global flags, exit codes, CI scripting), VPS (`vps` group: VMs, firewall, SSH keys, post-install scripts, snapshots and backups, Docker projects, recovery), domains and DNS (portfolio, availability, forwarding, WHOIS, lock, nameservers, transfers, `dns records`, zones, snapshots, change review), hosting and deploy (`hosting`, `wordpress`, `up` / `link` / `unlink`, `preview`), billing (catalog, orders, subscriptions, payment methods, the money gate) and the REST API / MCP surface (Bearer auth, 429 handling, 202 async, SDKs, hosted vs local MCP, read-only allow-list). Versions pinned: Hostinger CLI 9.5.1, OpenAPI 8.4.1, `@hostinger/mcp` 10.5.3, Terraform `hostinger/hostinger` 0.1.23, Ansible `hostinger.vps` 1.0.1 (last verified 2026-12-13).
@@ -76,5 +78,7 @@ Defined in `../../.claude/agents/`:
 - Hostinger CLI 9.5.1, `python3` (stdlib only), `curl`; optionally `jq` and `yq`.
 - A Hostinger API token (`HOSTINGER_API_TOKEN`) or OAuth login; rate limit 90 requests per minute per user.
 - Optional MCP: `@hostinger/mcp` 10.5.3 (read-only allow-list) and the local `hostinger-guard` server (`tools/hostinger_mcp_server.py`).
+
+## Manual Notes
 
 <!-- MANUAL: -->

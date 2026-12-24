@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Stdlib-only, **read-only, value-free** Python toolkit for the `auth0-envoy-authZ-authN` skill.
 Nothing here writes to Auth0 (no Management API), to a cluster or to disk, and nothing prints a
@@ -27,5 +29,7 @@ redirects followed, 1 MiB / 10 s caps.
   env var name (`--token-env`). MCP tool output must not contain the token or its signature.
 - Re-run `bash auth0-envoy-selftest.sh` after any change; add a fixture case for every new check.
 - MCP server: nothing but JSON-RPC on stdout; tool failures become `isError: true` results.
+
+## Manual Notes
 
 <!-- MANUAL: -->

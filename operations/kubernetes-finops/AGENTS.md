@@ -3,6 +3,8 @@
 
 # kubernetes-finops
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **FinOps on Kubernetes** — allocating, understanding, and optimizing the cost
 of running containerized workloads on **any** cluster (EKS / AKS / GKE / on-prem),
@@ -106,5 +108,7 @@ None at runtime — documentation. Describes Kubernetes FinOps; cites `opencost.
 `kubernetes.io`, `keda.sh`, and `finops.org` (calculating container costs). `tools/`
 scripts need only `kubectl` (cluster-reader RBAC) + metrics-server + POSIX tools. No
 version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

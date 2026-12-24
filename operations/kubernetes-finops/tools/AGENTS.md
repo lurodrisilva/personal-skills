@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Kubernetes FinOps triage scripts** shipped with the `kubernetes-finops`
 skill. Each is a small `bash` + `kubectl` wrapper that answers one cost question —
@@ -59,5 +61,7 @@ They need only cluster-reader RBAC; `kubectl top` additionally needs **metrics-s
 ### External
 - `kubectl` (cluster-reader RBAC) + **metrics-server** (for `kubectl top`) + POSIX
   `bash`/`awk`/`grep`/`sort`/`uniq`. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

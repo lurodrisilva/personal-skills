@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Supermemory triage scripts** shipped with the `supermemory`
 skill. Two probe a Supermemory deployment (cloud or self-hosted) using only
@@ -42,5 +44,7 @@ human-approved action.
 ## Dependencies
 - `curl` + `jq` for the API probes; `bash` + `grep` for the config audit; a
   read-scope Supermemory key in `SUPERMEMORY_API_KEY` for the two probes.
+
+## Manual Notes
 
 <!-- MANUAL: -->

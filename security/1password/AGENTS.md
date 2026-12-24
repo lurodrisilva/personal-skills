@@ -3,6 +3,8 @@
 
 # 1password
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that makes **1Password the secrets manager for local Claude Code (and other coding-agent)
 sessions**. Its spine is one rule — *the model never sees a secret value* — and the mechanics
@@ -89,5 +91,7 @@ mutation gated on human approval:
   SSH agent and the official `1password-mcp` server.
 - Python 3 (stdlib only) for `tools/*.py`; `bash` for `tools/*.sh`.
 - <https://www.1password.dev> — the source of truth this skill indexes.
+
+## Manual Notes
 
 <!-- MANUAL: -->

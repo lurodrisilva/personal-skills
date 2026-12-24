@@ -3,6 +3,8 @@
 
 # agentic-k8s-ops
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Umbrella skill for **AI-assisted (agentic) SRE on Kubernetes/Azure** — the
 cross-tool **Detect → Decide → Act** pattern, the credible **MCP tool-belt** an
@@ -67,5 +69,7 @@ None at runtime — documentation. References external MCP servers (kubernetes-m
 mcp-for-argocd, github-mcp-server, azure-mcp, k8sgpt, trivy-mcp) and the
 Detect→Decide→Act tooling, but does not depend on them being installed in this repo.
 No versions pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

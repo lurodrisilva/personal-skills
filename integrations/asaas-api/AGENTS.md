@@ -3,6 +3,8 @@
 
 # asaas-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Integration playbook for the **Asaas API (v3)** — Brazilian payments / banking-as-a-service. Centers on the boleto issuing flow (lookup-before-POST, customer dedupe, `POST /v3/payments`, `identificationField`), the custom `access_token` header, sandbox vs production, soft-delete semantics, rate/quota limits, the webhook receiver (`asaas-access-token`, idempotency by `event.id`, queue interruption after 15 failures), and a Go adapter blueprint.
 
@@ -40,5 +42,7 @@ Integration playbook for the **Asaas API (v3)** — Brazilian payments / banking
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # workflows
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 GitHub Actions workflows for the repository. There is exactly one: the **skill
 validation gate**. It runs `scripts/validate-skills.sh` on every push to `master` and
@@ -60,5 +62,7 @@ None.
 ### External
 - `actions/checkout@v4` — repository checkout.
 - `mikefarah/yq@master` — YAML frontmatter parsing used by the validator.
+
+## Manual Notes
 
 <!-- MANUAL: -->

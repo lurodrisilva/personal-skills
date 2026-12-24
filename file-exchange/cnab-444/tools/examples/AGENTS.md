@@ -3,6 +3,8 @@
 
 # examples
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Synthetic fixtures for the `cnab-444` toolkit. The repo is public: nothing
 here comes from a real remessa.
@@ -24,3 +26,7 @@ here comes from a real remessa.
 
 ### Testing Requirements
 - `bash ../cnab444-selftest.sh` must end `ALL SELFTESTS PASSED`.
+
+## Manual Notes
+
+<!-- MANUAL: -->

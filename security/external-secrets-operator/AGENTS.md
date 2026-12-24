@@ -3,6 +3,8 @@
 
 # external-secrets-operator
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Secret delivery from **AWS Secrets Manager** to Kubernetes pods with the **External Secrets Operator** — the path (JSON payload → ClusterSecretStore → ExternalSecret → Secret → pod), Pod Identity / IRSA auth, IAM prefix allowlist, adding keys, rotation with `force-sync` + rollout restart, `creationPolicy` vs `deletionPolicy`, and the traps that make a sync look green while the pod keeps the old value.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # nuvem-fiscal-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Nuvem Fiscal NF-e consultation playbook covering OAuth2, empresa and A1 certificate prerequisites, Distribuicao DF-e with NSU cursors, manifestacao do destinatario, cStat handling, and a Go adapter blueprint.
 
@@ -42,5 +44,7 @@ Nuvem Fiscal NF-e consultation playbook covering OAuth2, empresa and A1 certific
 
 ### External
 - None at runtime - this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

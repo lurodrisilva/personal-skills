@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Crossplane control-plane triage scripts** shipped with the `crossplane`
 skill. Each is a small `bash` + `kubectl` wrapper that answers one operability question
@@ -70,5 +72,7 @@ the provider MR CRDs (`managed` category), and pods/logs in `crossplane-system`.
 - `kubectl` (read access to `pkg.crossplane.io`, `apiextensions.crossplane.io`, provider
   MR CRDs, and pods in `crossplane-system`) + POSIX `bash`/`awk`. No `jq`. No version
   pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

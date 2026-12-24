@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Vercel triage scripts** shipped with the `vercel` skill. Each is a
 small `bash` + `curl` (+ `jq`) wrapper that answers one question about a Vercel
@@ -67,5 +69,7 @@ separate, human-approved action.
 - `jq` — required by `vercel-env-audit.sh`; optional elsewhere.
 - `dig` (optional) — live DNS resolution in the domain check.
 - A Vercel access token with read access to the target team/project.
+
+## Manual Notes
 
 <!-- MANUAL: -->

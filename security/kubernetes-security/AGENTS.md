@@ -3,6 +3,8 @@
 
 # kubernetes-security
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides **securing / hardening** Kubernetes — the security discipline:
 the 4Cs threat model, cluster/kubelet/etcd hardening, secrets, least-privilege
@@ -85,5 +87,7 @@ None at runtime — this is documentation + read-only helper scripts. The skill
 Gatekeeper/Kyverno, Falco/Tetragon, Calico/Cilium) but does not depend on them
 being installed in this repo. Cites **kubernetes.io** security docs + the **CIS
 Kubernetes Benchmark**.
+
+## Manual Notes
 
 <!-- MANUAL: -->

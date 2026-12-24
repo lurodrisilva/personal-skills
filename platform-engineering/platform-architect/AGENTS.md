@@ -3,6 +3,8 @@
 
 # platform-architect
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for the **Distinguished Platform Engineering Architect** role — the
 **capstone** of `platform-engineering/`. It owns the **strategy, reference
@@ -106,5 +108,7 @@ None at runtime — documentation. Describes platform-engineering strategy and c
 the CNCF Platform Engineering Maturity Model, DORA, SPACE, Team Topologies,
 Backstage, and the Thoughtworks Technology Radar. `tools/` scripts need only `git`
 + POSIX tools. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

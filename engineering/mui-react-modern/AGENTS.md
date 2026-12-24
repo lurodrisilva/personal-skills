@@ -3,6 +3,8 @@
 
 # mui-react-modern
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Modern **Material UI / MUI** for React — build, refactor, migrate and review UI using `@mui/material`, `@mui/system`, MUI X, themes and CSS variables, `sx`/`styled`, slots/`slotProps`, Grid, Data Grid, Next.js/Vite integration, accessibility and performance. Tool-agnostic Agent Skills folder.
 
@@ -40,5 +42,7 @@ Modern **Material UI / MUI** for React — build, refactor, migrate and review U
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # azure-pg-flex
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides observability work for **Azure Database for PostgreSQL — Flexible Server** (`Microsoft.DBforPostgreSQL/flexibleServers`): metric queries via Azure Monitor REST + `az rest` + `metrics:getBatch`, alert authoring, capacity diagnosis, server-parameter governance for diagnostic features (`metrics.collector_database_activity`, `pg_qs.query_capture_mode`, `auto_explain.log_min_duration`, `pgms_wait_sampling.query_capture_mode`), and the dual log surfaces — downloadable Server Logs (`logfiles.download_enable`, 7-day cap) vs Diagnostic Settings streamed to Log Analytics in **resource-specific mode** (`PostgreSQLLogs`, `PostgreSQLFlexSessions`, `PostgreSQLFlexQueryStoreRuntime`, `PostgreSQLFlexQueryStoreWaitStats`, `PostgreSQLFlexTableStats`, `PostgreSQLFlexDatabaseXacts`, PgBouncer logs). Encodes the **two-layer metric model** (API plane reports `errorCode: Success` even when the server-side collector is OFF — silent empty timeseries), the **headroom-vs-raw doctrine** (prefer `disk_*_consumed_percentage` + `disk_queue_depth` over raw `*_iops`/`*_throughput`), the **93-day retention bound**, and **defensive jq patterns** (`(.timeseries[0].data // [])`).
 
@@ -46,5 +48,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code. The skill *describes* usage of `az`, `az rest`, `jq`, Azure Monitor REST API (`api-version=2023-10-01`), `metrics:getBatch` (regional data-plane endpoint), Log Analytics KQL, and PG Flex server parameters, but ships no executable artifacts.
+
+## Manual Notes
 
 <!-- MANUAL: -->

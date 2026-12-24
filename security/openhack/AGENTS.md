@@ -3,6 +3,8 @@
 
 # openhack
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for installing and operating **OpenHack**, the open-source local AI security scanner
 (`openhack` CLI). It covers the two things the tool does — **source scans** (read a tree, report
@@ -90,5 +92,7 @@ change gated on human approval:
 - A model provider account or subscription.
 - Python 3 (stdlib only) for `tools/*.py`; `bash` and `curl` for `tools/*.sh`.
 - <https://github.com/openhackai/OpenHack> and <https://openhack.com/docs> — the sources of truth.
+
+## Manual Notes
 
 <!-- MANUAL: -->

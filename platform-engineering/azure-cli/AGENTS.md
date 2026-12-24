@@ -3,6 +3,8 @@
 
 # azure-cli
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for the **Azure CLI (`az`)** — the Azure mirror of the `aws-cli` skill, authored as a
 **distinguished Azure Platform Engineer's playbook**. Owns the `az` *mechanics*: command-group
@@ -100,5 +102,7 @@ None at runtime — documentation. Describes the Azure CLI; cites Microsoft Lear
 GitHub repos (`Azure/azure-cli`, `Azure/azure-cli-extensions`, `Azure/login`, `microsoft/mcp`).
 `tools/` scripts need only `az` (Reader RBAC for the inventory script; a valid `az login` for the
 identity check; nothing for the local config audit) + POSIX tools. No `jq`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->

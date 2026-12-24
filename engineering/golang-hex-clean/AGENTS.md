@@ -3,6 +3,8 @@
 
 # golang-hex-clean
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides Go Hexagonal (Ports & Adapters) Clean Architecture work. Covers aggregates, value objects, CQRS use cases, HTTP/gRPC adapters, and infrastructure following strict hexagonal layering with dependency inversion. Synthesizes idiomatic Go style from the **Google Go Style Guide**, **Effective Go**, and **Uber Go Style Guide** — naming, error handling, interfaces, concurrency, and testing patterns.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

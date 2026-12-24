@@ -3,6 +3,8 @@
 
 # kubernetes-operations
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides **operating** Kubernetes — Day-2 / SRE work on clusters and
 workloads that already exist: incident triage (failing Pods, rollouts), capacity
@@ -85,5 +87,7 @@ None at runtime — this is documentation, not code. The skill *describes* `kube
 the Kubernetes API, and the surrounding ecosystem (metrics-server, autoscalers,
 CSI, Gateway API) but does not depend on them being installed in this repo. Cites
 **kubernetes.io** (canonical behavior) and **kubespec.dev** (exact field specs).
+
+## Manual Notes
 
 <!-- MANUAL: -->

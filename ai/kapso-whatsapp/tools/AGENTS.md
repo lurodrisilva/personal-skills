@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Kapso triage scripts** shipped with the `kapso-whatsapp`
 skill. All three probe a Kapso project through GET-only Platform API
@@ -41,5 +43,7 @@ separate, human-approved action.
 ## Dependencies
 - `curl` + `jq`; a Kapso project API key in `KAPSO_API_KEY` (created in
   the dashboard under Integrations → API keys).
+
+## Manual Notes
 
 <!-- MANUAL: -->

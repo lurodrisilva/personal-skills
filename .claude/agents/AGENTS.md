@@ -3,6 +3,8 @@
 
 # agents
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Committed **Claude Code subagent definitions** — focused agents that skills in
 this repo delegate phase work to. Each file is a Markdown document with YAML
@@ -402,5 +404,7 @@ None.
 
 ### External
 - Claude Code subagent runtime (loads `tools` / `model` from frontmatter).
+
+## Manual Notes
 
 <!-- MANUAL: -->

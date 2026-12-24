@@ -3,6 +3,8 @@
 
 # integrations
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Third-party **vendor API integration** skills — the technical contract for calling an
 external provider safely from a backend service: auth and environments, endpoints and
@@ -49,5 +51,7 @@ None at this level — all content lives in subdirectories.
 
 ### External
 - None at runtime — these skills are documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

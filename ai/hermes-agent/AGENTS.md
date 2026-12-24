@@ -3,6 +3,8 @@
 
 # hermes-agent
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides installing, configuring, operating, automating, integrating, and extending **Hermes Agent** — the open-source (MIT) autonomous AI agent framework by Nous Research (hermes-agent.nousresearch.com). One synchronous `AIAgent` core reached through the CLI/TUI, a 25+-platform messaging gateway, the ACP IDE adapter, an OpenAI-compatible API server (port 8642), and a web dashboard (port 9119). The skill is organized into six phases (A install/operate, B config/profiles/secrets/egress, C skills/memory/context, D automation/gateway/serving, E providers/MCP/Python library, F extending), each with a companion subagent in `.claude/agents/hermes-*.md`, and ships three read-only triage scripts under `tools/`.
 
@@ -44,5 +46,7 @@ Skill that guides installing, configuring, operating, automating, integrating, a
 
 ### External
 None at runtime — this is documentation plus read-only shell scripts. (The documented tool itself is the Hermes Agent framework installed via the official install script.)
+
+## Manual Notes
 
 <!-- MANUAL: -->

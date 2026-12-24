@@ -3,6 +3,8 @@
 
 # scripts
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Local + CI validation tooling for SKILL.md files. The single script in this directory is the **only** check the repo runs — there is no test suite, no linter, no build.
 
@@ -40,5 +42,7 @@ None.
 ### Internal
 - `../coding/**/SKILL.md`, `../platform-engineering/**/SKILL.md`, `../operations/**/SKILL.md`, `../security/**/SKILL.md`, `../networking/**/SKILL.md` — every file walked by the validator (one glob per `DOMAIN_DIRS` entry).
 - `../.github/workflows/validate-skills.yml` — CI invoker.
+
+## Manual Notes
 
 <!-- MANUAL: -->

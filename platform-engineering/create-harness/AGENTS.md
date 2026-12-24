@@ -3,6 +3,8 @@
 
 # create-harness
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that scaffolds a **Claude Code "agent harness"** — a versioned monorepo
 that is the single canonical source of skills, MCP servers, sub-agents, a
@@ -65,5 +67,7 @@ None.
 None at runtime — this is documentation, not code. The skill *describes* the
 generated `bin/harness` CLI, MCP server wiring, and graphify but does not depend
 on them being installed in this repo.
+
+## Manual Notes
 
 <!-- MANUAL: -->

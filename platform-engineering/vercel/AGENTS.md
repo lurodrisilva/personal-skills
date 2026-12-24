@@ -3,6 +3,8 @@
 
 # vercel
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The `vercel` skill — an operator's playbook for **Vercel the platform** (the
 frontend cloud): shipping through preview→promotion, configuring `vercel.json`,
@@ -103,5 +105,7 @@ Vercel OIDC trust policy — those hand off to sibling skills.
 - Vercel — `vercel.com/docs`, `openapi.vercel.sh`, the `vercel` CLI,
   `api.vercel.com`, `mcp.vercel.com`, `ai-gateway.vercel.sh`.
 - `curl`, `jq` (required by the env-audit script), optional `dig`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

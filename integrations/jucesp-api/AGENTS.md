@@ -3,6 +3,8 @@
 
 # jucesp-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 JUCESP integration playbook covering registry data access options, field mapping, onboarding validation flow, and the unconfirmed wire-level details that must be checked against live documentation.
 
@@ -42,5 +44,7 @@ JUCESP integration playbook covering registry data access options, field mapping
 
 ### External
 - None at runtime - this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

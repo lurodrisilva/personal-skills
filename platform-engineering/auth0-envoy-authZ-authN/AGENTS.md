@@ -3,6 +3,8 @@
 
 # auth0-envoy-authZ-authN
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing **authentication and authorization at an Envoy Gateway edge with Auth0 as the OIDC / OAuth 2.0 Identity Provider**, plus **service-to-service (M2M) authentication with Auth0**. Covers the Envoy Gateway `SecurityPolicy` CRD (`jwt` providers with `issuer` / `audiences` / `remoteJWKS` / `claimToHeaders` / `extractFrom`, `authorization` with `defaultAction: Deny`, `cors`, `oidc`, `extAuth`), `targetRefs` attachment and precedence, `ReferenceGrant`, rate limits keyed on verified identity; the Auth0 tenant as code (Terraform `auth0/auth0`), APIs and `audience`, namespaced custom claims via Actions, M2M `client_credentials` with one client per caller and token caching, refresh-token rotation and reuse detection, password-grant test fixtures and Bot Detection, east-west options (upstream re-validation, internal listener, ext_authz, mesh mTLS, NetworkPolicy), and a 401 / 403 / CORS-masked-401 debugging table.
 
@@ -63,5 +65,7 @@ tenant apply, Action deploy or cluster apply is a separate, human-approved actio
 ### External
 - Python 3.9+ (stdlib) for `tools/`; PyYAML optional.
 - Optional third-party MCP: the official Auth0 MCP server (`@auth0/auth0-mcp-server`, register with `--read-only`) and Context7.
+
+## Manual Notes
 
 <!-- MANUAL: -->

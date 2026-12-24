@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Vercel Git-CI/CD triage scripts** shipped with the
 `vercel-git-cicd` skill. Two are `bash` + `curl` + `jq` wrappers that answer
@@ -41,5 +43,7 @@ human-approved action.
 ## Dependencies
 - `curl` + `jq` (the two API scripts refuse to run without `jq`), `git` (the
   doctor script), a read-scope Vercel token in `VERCEL_TOKEN`.
+
+## Manual Notes
 
 <!-- MANUAL: -->

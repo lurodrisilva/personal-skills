@@ -3,6 +3,8 @@
 
 # templates
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 
 Copy-ready config files that the Hostinger `SKILL.md` phases point at. Each one is a starting point that a human reviews and edits. Nothing here is applied automatically and no file holds a real credential: the Hostinger API token has no scopes, so a leaked token controls the whole account, including purchases.
@@ -43,3 +45,7 @@ Copy-ready config files that the Hostinger `SKILL.md` phases point at. Each one 
 
 ### External
 - `hostinger` CLI 9.5.1, `@hostinger/mcp` 10.5.3 (Node), Terraform >= 1.3 with `hostinger/hostinger` 0.1.23, Ansible `hostinger.vps` 1.0.1 (ansible-core >= 2.13).
+
+## Manual Notes
+
+<!-- MANUAL: -->

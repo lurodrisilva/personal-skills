@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **GitHub CLI triage scripts** shipped with the `github-cli` skill. Each is a small
 `bash` + `gh` wrapper that answers one question about the *local* CLI setup or the *estate* —
@@ -63,5 +65,7 @@ GitHub access at all.
   `set -euo pipefail` → `command -v gh` guard → env-overridable scope
   (`GH_HOST`/`GH_REPO`/`LIMIT`) → sectioned read-only `gh … --json … --jq` output with graceful
   `|| echo "(unavailable)"` fallbacks.
+
+## Manual Notes
 
 <!-- MANUAL: -->

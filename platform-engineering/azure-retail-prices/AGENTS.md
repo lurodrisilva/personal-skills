@@ -3,6 +3,8 @@
 
 # azure-retail-prices
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill that guides authoring + reviewing code paths that programmatically read **Azure retail prices** from the public **Azure Retail Prices REST API** (`https://prices.azure.com/api/retail/prices`). Covers the **anonymous (no-auth) commercial-cloud-only endpoint contract**, the **two API versions** (default stable vs `2023-01-01-preview` for `savingsPlan[]` and `meterRegion='primary'`), the **case-sensitive `$filter` value rule** on preview, the small OData operator surface (`eq`, `and`, `contains(...)` — no `or`/`ne`/`gt`/`lt`), the `priceType` enum (`Consumption` / `DevTestConsumption` / `Reservation`), the 26-value `serviceFamily` enum, the full response schema, the **paginate-to-`NextPageLink === null`** contract (1,000 records/page), the **USD-only billing reconciliation rule** (every other currency is reference-only), `isPrimaryMeterRegion` double-count avoidance, **reservation total-not-hourly** trap, `DevTestConsumption` vs `Consumption` mixing trap, slowly-drifting enum-string discipline, defensive caching (≥24 h TTL keyed on `(filter, currencyCode, api-version)`), and exponential backoff on 5xx/429 only.
 
@@ -44,5 +46,7 @@ None.
 
 ### External
 None at runtime — this is documentation, not code.
+
+## Manual Notes
 
 <!-- MANUAL: -->

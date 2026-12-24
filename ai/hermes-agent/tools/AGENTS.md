@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Read-only **Hermes Agent triage scripts** shipped with the `hermes-agent`
 skill. Each answers one question about a local Hermes installation using only
@@ -38,5 +40,7 @@ or send credentials — every mutation is a separate, human-approved action.
 ## Dependencies
 - `bash`, standard file utilities, `curl` for the loopback probes, and the
   `hermes` CLI when present (its absence is itself a reported finding).
+
+## Manual Notes
 
 <!-- MANUAL: -->

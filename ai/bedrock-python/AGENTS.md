@@ -3,6 +3,8 @@
 
 # bedrock-python
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Python + **Amazon Bedrock** with boto3 — the Converse API (primary) and ConverseStream, `invoke_model`, tool use / function calling, guardrails, multi-modal inputs (documents, images), async inference, retries and error handling.
 
@@ -36,5 +38,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

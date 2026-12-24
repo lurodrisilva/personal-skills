@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Stdlib-only Python toolkit for the `cnab-444` skill. Unlike the read-only
 triage scripts elsewhere in this repo, these tools **produce files** — but
@@ -29,5 +31,7 @@ anything to a custodian or portal.
   does; run with `python3 -I` when pointing at untrusted input dirs.
 - MCP server: nothing but JSON-RPC on stdout; errors become
   `isError: true` tool results, not crashes.
+
+## Manual Notes
 
 <!-- MANUAL: -->

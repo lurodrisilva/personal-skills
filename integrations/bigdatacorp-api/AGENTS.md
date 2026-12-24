@@ -3,6 +3,8 @@
 
 # bigdatacorp-api
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 BigDataCorp Plataforma datasets-on-demand API — two-header auth (`AccessToken` + `TokenId`), cost model of calls × datasets, company/QSA/relationship/compliance datasets, aggregator-vs-official-source boundary against Serpro, and a generic Go adapter blueprint.
 
@@ -40,5 +42,7 @@ BigDataCorp Plataforma datasets-on-demand API — two-header auth (`AccessToken`
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # tools
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 The executable half of the `load-tests` skill: a stdlib Python library and CLI that lints k6
 scripts, digests and compares `handleSummary` results, renders k6-operator `TestRun` manifests
@@ -60,5 +62,7 @@ against a shared environment is always a separate, human-approved action.
 - `python3` ≥ 3.9 for the library and server; `bash` for the scripts.
 - `kubectl` (and a context with read access to `testruns.k6.io`, pods, deployments, CRDs) for
   `status` and the doctor. `k6`, `helm`, `xk6` are reported when present, never required.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # security
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Security / hardening / threat-model skills — the fourth CI-validated domain,
 parallel to `coding/` (build apps), `platform-engineering/` (build infra), and
@@ -70,5 +72,7 @@ None at this level — all content lives in subdirectories.
 - `../README.md` — references each skill in the "Security" table; rename → README update required.
 - `../.claude/agents/` — the companion `k8s-*` security subagent team (`k8s-cluster-hardener`, `k8s-rbac-iam-auditor`, `k8s-supplychain-admission`, `k8s-network-zerotrust`, `k8s-runtime-threat`), and the `1password-*` team (`1password-setup-doctor`, `1password-secrets-broker`, `1password-env-migrator`, `1password-ssh-git`, `1password-automation-identity`), and the `openhack-*` team (`openhack-installer`, `openhack-provider-config`, `openhack-scan-operator`, `openhack-findings-triager`, `openhack-pentest-operator`, `openhack-mcp-integrator`).
 - `../operations/kubernetes-operations/` & `../platform-engineering/kubernetes-operator-golang/` — the operate/build counterparts this domain cross-references to keep boundaries sharp.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # ai
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 AI-tooling skills — guidance for tools that AI coding assistants drive or integrate with (knowledge-graph builders, MCP servers, agent-facing CLIs). Each subdirectory contains exactly one `SKILL.md` that Claude Code / opencode auto-loads when a project matches the skill's `description`. This is a domain directory parallel to `engineering/`, `platform-engineering/`, `operations/`, `security/`, and `networking/`.
 
@@ -51,5 +53,7 @@ None at this level — all content lives in subdirectories.
 - `../scripts/validate-skills.sh` — does **not** validate this tree; its `DOMAIN_DIRS` covers `engineering/`, `platform-engineering/`, `operations/`, `security/`, and `networking/`, not `ai/`. Validate manually (or add `ai` to `DOMAIN_DIRS` to opt in).
 - `../README.md` — should reference skills in this domain; add a row when a new skill lands.
 - `../CLAUDE.md` — authoritative SKILL.md contract and repo layout.
+
+## Manual Notes
 
 <!-- MANUAL: -->

@@ -3,6 +3,8 @@
 
 # fastapi-patterns
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Advanced **FastAPI** patterns — dependency injection (yield dependencies, scopes, overrides), middleware, background tasks, WebSockets, lifespan events, custom exception handlers, and testing with `httpx`/`TestClient`.
 
@@ -37,5 +39,7 @@ None.
 
 ### External
 - None at runtime — this skill is documentation.
+
+## Manual Notes
 
 <!-- MANUAL: -->

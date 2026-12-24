@@ -3,6 +3,8 @@
 
 # azure-sre-agent
 
+**Parent context:** `../AGENTS.md`
+
 ## Purpose
 Skill for **Azure SRE Agent** — Microsoft's managed, AI-assisted SRE agent
 (**Preview**). Owns the agent's **extension model and operating doctrine**: the 6
@@ -71,5 +73,7 @@ None.
 ### External
 None at runtime — documentation. Describes Azure SRE Agent (Preview); cites
 `learn.microsoft.com/azure/sre-agent`. No version pinned.
+
+## Manual Notes
 
 <!-- MANUAL: -->
