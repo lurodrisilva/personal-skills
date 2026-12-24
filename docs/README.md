@@ -2,7 +2,7 @@
 
 How to install the skills in this repository, the Claude Code subagents that ship with them, and the MCP servers they use.
 
-- **[MCP servers](mcp/README.md)**: the five read-only MCP servers whose code lives in this repository, plus the third-party MCP servers that some skills recommend.
+- **[MCP servers](mcp/README.md)**: the seven read-only MCP servers whose code lives in this repository, plus the third-party MCP servers that some skills recommend.
 - **Per-skill pages**: one page per skill under [`skills/<domain>/<skill>.md`](#per-skill-pages). Each page covers what gets installed, prerequisites, the install command, subagents, tools, MCP servers, verification, update and removal.
 
 ## What a skill install contains
@@ -79,7 +79,7 @@ Copy into `<project>/.claude/agents/` instead to scope the agents to one project
 
 ## 3. Install the MCP servers
 
-See **[mcp/README.md](mcp/README.md)**. In short, the five repo-owned servers are registered with:
+See **[mcp/README.md](mcp/README.md)**. In short, the seven repo-owned servers are registered with:
 
 ```bash
 claude mcp add --scope user [-e VAR=/abs/dir] <server-name> -- python3 <abs path to *_mcp_server.py>
@@ -190,3 +190,4 @@ In Claude Code, `/agents` lists the subagents and `/mcp` shows the status of eac
 - [1password](skills/security/1password.md)
 - [external-secrets-operator](skills/security/external-secrets-operator.md)
 - [kubernetes-security](skills/security/kubernetes-security.md)
+- [openhack](skills/security/openhack.md)

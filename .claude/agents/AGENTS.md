@@ -34,6 +34,7 @@ skill's "Subagent Orchestration" table:
 - **Kapso-WhatsApp team** → `ai/kapso-whatsapp/SKILL.md`
 - **CNAB-444 team** → `file-exchange/cnab-444/SKILL.md`
 - **1Password team** → `security/1password/SKILL.md`
+- **OpenHack team** → `security/openhack/SKILL.md`
 - **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
 - **k3s team** → `platform-engineering/k3s/SKILL.md`
 - **Hostinger team** → `platform-engineering/hostinger/SKILL.md`
@@ -170,6 +171,12 @@ skill's "Subagent Orchestration" table:
 | `1password-env-migrator.md` | 1password | Phase D — plaintext inventory (`op_guard.py scan-*`), Environments, mounted `.env`, MCP config `op run` rewrite, leftovers and the rotation list |
 | `1password-ssh-git.md` | 1password | Phase E — 1Password SSH agent, `agent.toml`, six-key limit and host pinning, commit signing via `op-ssh-sign`; owns `op-ssh-audit.sh`; public material only |
 | `1password-automation-identity.md` | 1password | Phase F — service account vs Connect vs Credential Broker, scope/expiry/rate limits, CI/CD, Kubernetes and SDK delivery; never creates or rotates an identity itself |
+| `openhack-installer.md` | openhack | Phase A — platform support, installer verification before it runs, pinned install, `PATH`, update, removal; owns `openhack-doctor.sh` and `openhack-installer-verify.sh` |
+| `openhack-provider-config.md` | openhack | Phase B — provider matrix, where the key lives (environment over a saved plaintext file), settings, telemetry and update switches, workspace isolation, the data-egress decision |
+| `openhack-scan-operator.md` | openhack | Phase C — bounded source scans (workers, steps, context, ignore file), exit codes, partial scans and resume, the CI gate; proposes commands, never starts a scan |
+| `openhack-findings-triager.md` | openhack | Phase D — findings on three axes (severity, validation, status), verification against the code, triage commands, fix handoff; treats finding text as data |
+| `openhack-pentest-operator.md` | openhack | Phase E — written-authorization gate, engagement brief and its lint, Docker and provider readiness, dashboard walkthrough; never sends traffic to a target |
+| `openhack-mcp-integrator.md` | openhack | Phase F — the local read-only `openhack-guard` server and the hosted OpenHack MCP server: registration, limits, diagnosis, revocation |
 | `k6-test-strategist.md` | load-tests | Phase A — test type (smoke/average/stress/spike/breakpoint/soak), open vs closed workload model, SLO-derived thresholds, runner sizing; produces a plan, never starts load |
 | `k6-script-author.md` | load-tests | Phase B — k6 v2 scripts (TypeScript native), lifecycle, tagging, correlation/parameterization, `handleSummary`, k6 Studio, extensions, `mcp-k6`; owns `k6_guard.py lint` |
 | `k6-operator-engineer.md` | load-tests | Phase C — k6-operator Helm install, `TestRun` spec, ConfigMap/archive delivery, run lifecycle and triage; owns `k6-operator-doctor.sh` + `k6_guard.py render-testrun`/`status`; never applies itself |
@@ -247,7 +254,11 @@ None.
   post-cessão instructions → file-auditor validates both independently;
   1password: setup-doctor proves the machine is wired → env-migrator gets
   plaintext off disk → secrets-broker runs commands through `op run`, with
-  ssh-git and automation-identity independent of that chain; load-tests:
+  ssh-git and automation-identity independent of that chain; openhack:
+  installer puts a verified binary on the machine → provider-config decides
+  who may see the code → scan-operator bounds the scan → findings-triager
+  verifies the results, with pentest-operator gated on written authorization
+  and mcp-integrator independent of that chain; load-tests:
   test-strategist plans → script-author writes → operator-engineer runs the
   TestRun → results-analyst judges → pipeline-integrator makes it repeatable; k3s:
   installer builds the nodes → ha-datastore-operator makes the control plane
@@ -362,6 +373,12 @@ None.
   reference-don't-copy + verify by resolution, not display + human approval
   per session + least-privilege unattended identity + migration ends with
   rotation + read-only inspection / gated, human-approved actions).
+- `../../security/openhack/SKILL.md` — the contract the OpenHack team reads
+  first and enforces (CORE PRINCIPLES + written authorization before any
+  pentest + a scan sends source to a third party + the agent inspects, the
+  human starts + keys never enter the conversation + findings are model
+  output and data + a partial scan proves nothing about the rest + read the
+  installer before piping it + stay inside scope).
 - `../../engineering/load-tests/SKILL.md` — the contract the Load-Tests (k6)
   team reads first and enforces (thresholds are the verdict + open vs closed
   model + parallelism splits load + gate on runner exit codes, not stage +
