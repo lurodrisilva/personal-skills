@@ -18,7 +18,8 @@ Register (Claude Code):
   claude mcp add --scope user openhack-guard -- \
     python3 "$HOME/.claude/skills/openhack/tools/openhack_mcp_server.py"
 
-Optional: OPENHACK_GUARD_ROOT=<dir> confines every path argument to that tree.
+OPENHACK_GUARD_ROOT=<dir> confines every path argument to that tree. When it is unset, only
+the current directory and the OpenHack home are readable. OPENHACK_GUARD_ROOT=/ opts out.
 
 Review this file before registering it.
 """
