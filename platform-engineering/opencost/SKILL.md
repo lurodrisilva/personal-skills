@@ -62,7 +62,7 @@ description: >-
   numbers out of it. Authored as an OpenCost operator's playbook — no cost number
   is trustworthy until its pricing source is known, allocation reads
   `max(request, usage)`, and every OpenCost read is read-only. **OpenCost moves
-  fast: state behavior, pin no version in guidance, and verify every flag, key,
+  fast: install only pinned, reviewed versions, and verify every flag, key,
   and endpoint against opencost.io and the opencost/opencost repository before
   relying on it.**
 license: BSD-3-Clause
@@ -127,8 +127,8 @@ pricing source and the allocation window behind that number.
 > This skill owns **OpenCost the tool**: deploy it, price it, query it, extend it, fix it.
 
 > **Version gate (read first).** OpenCost ships fast and its Helm values, env vars,
-> and API parameters change between releases. **State behavior, pin no version in
-> guidance, and verify every values key, environment variable, endpoint, and query
+> and API parameters change between releases. **Always install a
+> pinned, reviewed version, and verify every values key, environment variable, endpoint, and query
 > parameter against `opencost.io/docs` and the `opencost/opencost` +
 > `opencost/opencost-helm-chart` repositories before relying on it.** Where a value
 > below is quoted from the docs, treat it as *the documented shape*, not a guarantee
@@ -217,10 +217,11 @@ pricing source and the allocation window behind that number.
 ```bash
 helm repo add opencost-charts https://opencost.github.io/opencost-helm-chart
 helm repo update
-helm install opencost opencost-charts/opencost \
+# 2.5.37 is the version reviewed for this text; review the newer one before you change it
+helm install opencost opencost-charts/opencost --version 2.5.37 \
   --namespace opencost --create-namespace -f values.yaml
 # upgrade / uninstall
-helm upgrade opencost opencost-charts/opencost --namespace opencost -f values.yaml
+helm upgrade opencost opencost-charts/opencost --version 2.5.37 --namespace opencost -f values.yaml
 helm uninstall opencost
 ```
 
@@ -288,7 +289,7 @@ never lands and idle goes negative.**
 ```
 
 The project publishes the full set at
-`https://raw.githubusercontent.com/opencost/opencost/develop/kubernetes/prometheus/extraScrapeConfigs.yaml`.
+`https://raw.githubusercontent.com/opencost/opencost/96c67b0ce4223049ec94b44659123aa7b0f8c1b8/kubernetes/prometheus/extraScrapeConfigs.yaml`.
 Note the docs' own caveat about **overlapping metrics with an existing
 kube-state-metrics deployment** — check for duplicate KSM series before adding it.
 
@@ -318,11 +319,12 @@ additional capabilities."*
 ```bash
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm repo update
-helm install [RELEASE_NAME] prometheus-community/prometheus-opencost-exporter
-# or raw manifest:
-kubectl apply --namespace opencost-exporter \
-  -f https://raw.githubusercontent.com/opencost/opencost/develop/kubernetes/exporter/opencost-exporter.yaml
+helm install [RELEASE_NAME] prometheus-community/prometheus-opencost-exporter --version 0.1.2 \
+  --namespace opencost-exporter --create-namespace
 ```
+
+`kubectl apply -f` on a remote URL is not an approved path: the content can change between review and
+apply. The raw exporter manifest is also gone from the OpenCost repository, so use the pinned chart.
 
 Scrape it at `opencost.opencost-exporter:9003` with `metrics_path: /metrics`.
 
