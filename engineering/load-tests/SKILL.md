@@ -582,13 +582,14 @@ Limits: only official and community-tier extensions; output extensions are **not
 **Custom binary with xk6:**
 
 ```bash
-go install go.k6.io/xk6/cmd/xk6@latest
+go install go.k6.io/xk6/cmd/xk6@v1.5.3
 xk6 build --with github.com/grafana/xk6-sql@v0.0.1
 # xk6 build [<k6_version>] [--output <file>] [--with <module>[@<version>][=<replacement>]] [--replace <module>=<replacement>]
 ./k6 run script.js
 
 # Docker (Linux host); macOS: add -e GOOS=darwin; Windows: -e GOOS=windows and --output k6.exe
-docker run --rm -u "$(id -u):$(id -g)" -v "${PWD}:/xk6" grafana/xk6 build v0.45.1 \
+docker run --rm -u "$(id -u):$(id -g)" -v "${PWD}:/xk6" \
+  grafana/xk6:1.5.3@sha256:b2bd5cc79adfd1c3327987ef8f27d2d5c96522ec68bdb1ebb3b94214e6aa1c6c build v0.45.1 \
   --with github.com/mostafa/xk6-kafka@v0.19.1
 ```
 
@@ -664,13 +665,12 @@ metrics:
 
 Other values: `global.image.registry`, `global.image.pullSecrets`, `customAnnotations` / `customLabels`, `podAnnotations` / `podLabels`, `nodeSelector` / `affinity` / `tolerations` (controller pod), `namespace.create`, `service.enabled` (default **`true`** — the inline comment saying false is wrong), `service.portName` (`https`), `manager.serviceAccount.{name,create}`, `manager.containerSecurityContext`, `manager.podSecurityContext`. The chart configures only the controller; it creates no TestRun or PrivateLoadZone.
 
-**Bundle (labs; commit the manifest because the `main` URL drifts):**
+**Bundle (labs; pinned to the commit of v1.8.0, checked, and committed to your repo — never pipe a URL into `kubectl`):**
 
 ```bash
-curl https://raw.githubusercontent.com/grafana/k6-operator/main/bundle.yaml | kubectl apply -f -
-# pin to a tag instead of main (assumed equal to the release manifests — the v1.8.0 release ships no assets):
-curl -fsSL https://raw.githubusercontent.com/grafana/k6-operator/v1.8.0/bundle.yaml -o k6-operator-bundle.yaml
-kubectl apply -f k6-operator-bundle.yaml
+curl -fsSL https://raw.githubusercontent.com/grafana/k6-operator/02ec6f55013f71c59268f9837f76200eb086f899/bundle.yaml -o k6-operator-bundle.yaml
+echo "bac7df48f15aa1179cb792f28ed3b9c04a474916330aab068d2890143e995b58  k6-operator-bundle.yaml" | shasum -a 256 -c - \
+  && kubectl apply -f k6-operator-bundle.yaml
 ```
 
 The bundle creates the `k6-operator-system` namespace, CRDs, RBAC, the `k6-operator-controller-manager` Deployment (container `manager`, ServiceAccount `k6-operator-controller`) and the metrics Service.
@@ -835,33 +835,33 @@ The code default is `grafana/k6:latest` (`pkg/resources/jobs/runner.go`); the ex
 |---|---|---|
 | `grafana/k6:2.4.0` | 2.4.0 | Upstream k6 image |
 | `ghcr.io/grafana/k6-operator:runner-v1.8.0` | 2.4.0 | Operator-published runner (table in `docs/versioning.md`) |
-| `grafana/k6:latest-with-browser` | — | Browser runners (k6 + Chromium, SwiftShader) |
+| `grafana/k6:2.4.0-with-browser` | — | Browser runners (k6 + Chromium, SwiftShader) |
 
-Custom image with extensions (docs pattern; pin the tags instead of `latest`):
+Custom image with extensions (docs pattern, with every version pinned). `xk6-output-influxdb` v0.7.0 is built for k6 v1, so this image stays on k6 1.8.3; a k6 v2 image needs an extension that imports `go.k6.io/k6/v2`:
 
 ```dockerfile
 # Build the k6 binary with the extension
-FROM golang:1.25.1 AS builder
-RUN go install go.k6.io/xk6/cmd/xk6@latest
-RUN xk6 build \
-    --with github.com/grafana/xk6-output-influxdb@latest \
+FROM golang:1.26.12@sha256:32e4116251cf38ec753a68834050bf4c973d3fd6678ffc02a0d932d1bcd4b0f3 AS builder
+RUN go install go.k6.io/xk6/cmd/xk6@v1.5.3
+RUN xk6 build v1.8.3 \
+    --with github.com/grafana/xk6-output-influxdb@v0.7.0 \
     --output /k6
 
 # Use the k6 image as the base and override the k6 binary (keeps sh for the initializer)
-FROM grafana/k6:latest
+FROM grafana/k6:1.8.3@sha256:2cd9cd09e4119340a122aaf06f30cf3009c19db23b87954909fba0d3eda58e08
 COPY --from=builder /k6 /usr/bin/k6
 ```
 
 ```bash
-docker build -t registry.example.com/perf/k6-extended:2.4.0-influx1 .
-docker run --rm --entrypoint sh registry.example.com/perf/k6-extended:2.4.0-influx1 -c "ls -l && k6 version"
-docker push registry.example.com/perf/k6-extended:2.4.0-influx1
+docker build -t registry.example.com/perf/k6-extended:1.8.3-influx1 .
+docker run --rm --entrypoint sh registry.example.com/perf/k6-extended:1.8.3-influx1 -c "ls -l && k6 version"
+docker push registry.example.com/perf/k6-extended:1.8.3-influx1
 ```
 
 ```yaml
 spec:
   runner:
-    image: registry.example.com/perf/k6-extended:2.4.0-influx1
+    image: registry.example.com/perf/k6-extended:1.8.3-influx1
     env:
       - name: K6_OUT
         value: xk6-influxdb=http://influxdb.somewhere:8086/demo
@@ -974,12 +974,12 @@ spec:
 kubectl -n qa-load delete testrun checkout-average          # deletes its Jobs, Pods, Services
 helm repo update && helm upgrade k6-operator grafana/k6-operator -n k6-operator-system --version 4.8.0 -f values.yaml
 # bundle upgrade: re-applying does NOT delete removed objects
-kubectl delete -f old.bundle.yaml
-curl https://raw.githubusercontent.com/grafana/k6-operator/main/bundle.yaml > bundle.yaml
-kubectl apply -f bundle.yaml && cp bundle.yaml old.bundle.yaml
+# download the new version by commit SHA to new-bundle.yaml, check its sha256 and review the diff first
+kubectl delete -f k6-operator-bundle.yaml                 # the file that was applied
+kubectl apply -f new-bundle.yaml && mv new-bundle.yaml k6-operator-bundle.yaml
 # uninstall
 helm uninstall k6-operator -n k6-operator-system
-curl https://raw.githubusercontent.com/grafana/k6-operator/main/bundle.yaml | kubectl delete -f -
+kubectl delete -f k6-operator-bundle.yaml                 # bundle install: the same pinned file, never a URL
 ```
 
 Read release notes before upgrading. After upgrading to ≥ 1.6.0 make sure the CRDs were updated, or `.spec.args` is pruned/rejected (Helm upgrades the templated CRDs; bundle / kustomize users must re-apply them). Historical breaks: v0.0.19 removed `kind: K6`; v0.0.21 renamed Helm `prometheus.enabled` → `metrics.serviceMonitor.enabled`; v0.0.22 removed `authProxy` and changed RBAC; v1.6.0 trims Helm resource names to 63 characters.
@@ -1471,16 +1471,16 @@ export const options = {
 Experimental Go server; stdio by default; HTTP mode has **no built-in auth** (bind to localhost only). The repo shows conflicting licence metadata (AGPL-3.0 sidebar vs MIT README).
 
 ```bash
-docker pull grafana/mcp-k6:latest                         # recommended; bundles k6
-brew tap grafana/grafana && brew install mcp-k6
+docker pull grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831  # recommended; bundles k6
+# Homebrew (tap grafana/grafana) always installs the latest version, so it cannot be pinned: use the image.
 k6 x mcp                                                  # bundled subcommand (k6 v2)
 k6 x mcp --transport=http --addr=:8080
 # register with Claude Code
-claude mcp add --scope=user --transport=stdio k6 -- docker run --rm -i grafana/mcp-k6
+claude mcp add --scope=user --transport=stdio k6 -- docker run --rm -i grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831
 ```
 
 ```json
-{"mcpServers":{"k6":{"command":"docker","args":["run","--rm","-i","grafana/mcp-k6"]}}}
+{"mcpServers":{"k6":{"command":"docker","args":["run","--rm","-i","grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831"]}}}
 ```
 
 | Tool | Parameters | Notes |
@@ -1505,7 +1505,7 @@ For `claude-code` it writes `.claude/skills/<name>/`, `.mcp.json` and `.claude/s
 ### Context7
 
 ```bash
-claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp --api-key YOUR_API_KEY
+claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp@4.9.20 --api-key YOUR_API_KEY
 ```
 
 Library ID **`/grafana/k6-docs`** (indexes the v2.4.x docs): `query-docs(libraryId="/grafana/k6-docs", query="ramping-arrival-rate preAllocatedVUs")`. Use it before asserting any option the skill does not list.
@@ -1513,9 +1513,9 @@ Library ID **`/grafana/k6-docs`** (indexes the v2.4.x docs): `query-docs(library
 ### mcp-grafana
 
 ```bash
-uvx mcp-grafana                                            # env: GRAFANA_URL, GRAFANA_SERVICE_ACCOUNT_TOKEN
+uvx mcp-grafana@2.10.0                                     # env: GRAFANA_URL, GRAFANA_SERVICE_ACCOUNT_TOKEN
 docker run --rm -i -e GRAFANA_URL=http://localhost:3000 -e GRAFANA_SERVICE_ACCOUNT_TOKEN=<token> \
-  grafana/mcp-grafana -t stdio                             # image defaults to SSE; -t stdio for stdio clients
+  grafana/mcp-grafana:2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d -t stdio  # image defaults to SSE; -t stdio for stdio clients
 ```
 
 No k6-specific tools: analyse via `query_prometheus`, `query_prometheus_histogram`, `list_prometheus_metric_names` (look for `k6_*`), `search_dashboards`, `get_dashboard_panel_queries`, `query_loki_logs`. Start it with `--disable-write` for analysis sessions. Grafana 9.0+.
