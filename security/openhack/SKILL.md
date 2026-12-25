@@ -428,7 +428,9 @@ claude mcp add --scope user openhack-guard -- \
 | `openhack_scan_config` | Key paths of plaintext provider keys in config files |
 
 It has no tool that starts a scan or a pentest, changes triage, changes settings or runs a
-command. Set `OPENHACK_GUARD_ROOT=<dir>` to confine file arguments to one tree.
+command. File arguments are confined to `OPENHACK_GUARD_ROOT=<dir>`; when it is unset, to the
+current directory and the OpenHack home. To check a config file elsewhere (`scan-config ~/.claude.json`),
+set the root for that one command, or opt out with `OPENHACK_GUARD_ROOT=/`.
 
 **2. Hosted OpenHack MCP (third party).** It belongs to the hosted OpenHack platform, signs in
 with OAuth and is read-only today. It does not scan a local directory and does not see local

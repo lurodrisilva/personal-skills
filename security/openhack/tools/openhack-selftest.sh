@@ -14,6 +14,7 @@ guard="${here}/openhack_guard.py"
 server="${here}/openhack_mcp_server.py"
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp}"' EXIT
+export OPENHACK_GUARD_ROOT="${tmp}"
 fails=0
 
 check() { # check <name> <expected-exit> <command...>
@@ -121,6 +122,14 @@ check  "complete scan trips"          2 python3 "${guard}" gate "${tmp}/complete
 check  "empty report fails closed"    1 python3 "${guard}" gate "${tmp}/empty.json" --fail-on low
 check  "failed scan fails closed"     1 python3 "${guard}" gate "${tmp}/failed.json" --fail-on low
 check  "bare findings still block"    2 python3 "${guard}" gate "${tmp}/bare.json" --fail-on high --scan-id s1
+printf '[{"scanId":"s1","severity":"high","validation":"validated","status":"open"}]' > "${tmp}/flat.json"
+check  "flat list, matching id blocks" 2 python3 "${guard}" gate "${tmp}/flat.json" --fail-on high --scan-id s1
+check  "flat list, unknown id refused" 1 python3 "${guard}" gate "${tmp}/flat.json" --fail-on high --scan-id nope
+check  "unknown id in a report"       1 python3 "${guard}" gate "${tmp}/complete.json" --fail-on high --scan-id nope
+printf '[]' > "${tmp}/empty.json"
+check  "empty list cannot prove an id" 1 python3 "${guard}" gate "${tmp}/empty.json" --fail-on high --scan-id s1
+printf '{"scan":{"id":"s1","state":"complete"},"findings":[]}' > "${tmp}/clean.json"
+check  "clean matching scan passes"   0 python3 "${guard}" gate "${tmp}/clean.json" --fail-on high --scan-id s1
 check  "odd severity does not crash"  0 python3 "${guard}" summarize "${tmp}/weird.json"
 
 echo "== pentest brief lint =="
@@ -128,7 +137,7 @@ check  "good brief passes"            0 python3 "${guard}" lint-pentest "${tmp}/
 check  "implicit port out of scope"   2 python3 "${guard}" lint-pentest "${tmp}/brief-port.json"
 check  "malformed target rejected"    2 python3 "${guard}" lint-pentest "${tmp}/brief-badurl.json"
 check  "placeholder approver rejected" 2 python3 "${guard}" lint-pentest "${tmp}/brief-template.json"
-check  "shipped template rejected"    2 python3 "${guard}" lint-pentest "${here}/pentest-brief.example.json"
+check  "shipped template rejected"    2 env OPENHACK_GUARD_ROOT="${here}" python3 "${guard}" lint-pentest "${here}/pentest-brief.example.json"
 check  "bad brief fails"              2 python3 "${guard}" lint-pentest "${tmp}/brief-bad.json"
 expect "authorization is required"      "authorization.confirmed must be true"
 expect "target must be in scope"        "not covered by scope"
@@ -151,6 +160,24 @@ check  "leading-dash path rejected"   1 python3 "${guard}" scan-config -- "-rf"
 
 echo "== path confinement =="
 check  "outside root refused"         1 env OPENHACK_GUARD_ROOT="${tmp}/nowhere" \
+                                        python3 "${guard}" summarize "${tmp}/report.json"
+cp "${tmp}/err" "${tmp}/err-outside"
+mkdir -p "${tmp}/cwd"; printf 'not json' > "${tmp}/bad.txt"
+check  "missing file refused"         1 python3 "${guard}" summarize "${tmp}/nope.json"
+check  "missing reads like outside"   0 cmp "${tmp}/err-outside" <(python3 "${guard}" summarize "${tmp}/nope.json" 2>&1)
+check  "non-JSON reads like outside"  0 cmp "${tmp}/err-outside" <(python3 "${guard}" summarize "${tmp}/bad.txt" 2>&1)
+cd "${tmp}/cwd"
+check  "default: outside cwd refused" 1 env -u OPENHACK_GUARD_ROOT OPENHACK_HOME="${tmp}/none" \
+                                        python3 "${guard}" summarize "${tmp}/report.json"
+check  "default: home is readable"    0 env -u OPENHACK_GUARD_ROOT OPENHACK_HOME="${tmp}" \
+                                        python3 "${guard}" summarize "${tmp}/report.json"
+cd "${tmp}"
+check  "default: cwd is readable"     0 env -u OPENHACK_GUARD_ROOT OPENHACK_HOME="${tmp}/none" \
+                                        python3 "${guard}" summarize report.json
+cd /
+check  "default: cwd / does not count" 1 env -u OPENHACK_GUARD_ROOT OPENHACK_HOME="${tmp}/none" \
+                                        python3 "${guard}" summarize "${tmp}/report.json"
+check  "explicit opt-out"             0 env OPENHACK_GUARD_ROOT=/ \
                                         python3 "${guard}" summarize "${tmp}/report.json"
 
 echo "== MCP server =="

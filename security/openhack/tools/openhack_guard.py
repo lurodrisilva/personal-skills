@@ -74,14 +74,27 @@ def _home() -> Path:
     return Path(raw).expanduser()
 
 
+UNUSABLE_INPUT = "input file is missing, not readable as JSON, or outside OPENHACK_GUARD_ROOT"
+
+
 def _confined(path: Path) -> Path:
-    """Honour OPENHACK_GUARD_ROOT: when set, every path argument must live under it."""
-    resolved = path.expanduser().resolve()
+    """Every path argument must live under OPENHACK_GUARD_ROOT.
+
+    Unset: the current directory and the OpenHack home. A current directory of `/`
+    does not count. Opt out explicitly with OPENHACK_GUARD_ROOT=/.
+    """
     root = os.environ.get("OPENHACK_GUARD_ROOT")
-    if root:
-        base = Path(root).expanduser().resolve()
-        if resolved != base and base not in resolved.parents:
-            raise GuardError("path is outside OPENHACK_GUARD_ROOT")
+    try:
+        resolved = path.expanduser().resolve()
+        if root:
+            bases = [Path(root).expanduser().resolve()]
+        else:
+            cwd = Path.cwd().resolve()
+            bases = [_home().resolve()] + ([cwd] if cwd != cwd.parent else [])
+    except (OSError, RuntimeError):
+        raise GuardError(UNUSABLE_INPUT) from None
+    if not any(resolved == base or base in resolved.parents for base in bases):
+        raise GuardError(UNUSABLE_INPUT)
     return resolved
 
 
@@ -104,17 +117,19 @@ def _load_json(source: str) -> Any:
             raise GuardError("credentials.json is never read by this tool")
         try:
             if not path.is_file():
-                raise GuardError("input file not found")
+                raise GuardError(UNUSABLE_INPUT)
             if path.stat().st_size > MAX_INPUT_BYTES:
-                raise GuardError("input file is too large")
+                raise GuardError(UNUSABLE_INPUT)
             text = path.read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            raise GuardError(f"input file is not readable ({exc.__class__.__name__})") from None
+        except OSError:
+            raise GuardError(UNUSABLE_INPUT) from None
     if len(text) > MAX_INPUT_BYTES:
         raise GuardError("input is too large")
     try:
         return json.loads(text)
     except json.JSONDecodeError as exc:
+        if source != "-":
+            raise GuardError(UNUSABLE_INPUT) from None
         raise GuardError(f"input is not JSON (line {exc.lineno})") from None
 
 
@@ -318,7 +333,11 @@ def gate(data: Any, threshold: str, scan_id: str | None = None) -> dict[str, Any
     if scan_id is not None:
         tagged = [(m, i) for m, i in reports if m.get("id") == scan_id]
         # `openhack findings --json` style input: one flat list whose items carry scanId.
-        reports = tagged or [(m, i) for m, i in reports if m.get("id") is None]
+        # An id that selects nothing must not pass as "zero findings considered".
+        reports = tagged or [(m, i) for m, i in reports if m.get("id") is None
+                             and any(isinstance(f, dict) and f.get("scanId") == scan_id for f in i or [])]
+        if not reports:
+            raise GuardError("the scan id matches no report and no finding in the input, so the gate cannot pass it")
     if not reports or any(items is None for _, items in reports):
         raise GuardError("no findings list in the input — this is not a scan report, so the gate cannot pass it")
     states = sorted({str(m["state"]) for m, _ in reports if m.get("state") is not None})
@@ -514,8 +533,14 @@ def scan_config(paths: list[str]) -> dict[str, Any]:
     total = 0
     unread = 0
     for raw in paths:
-        path = _confined(Path(_safe_arg(raw, "path")))
-        entry: dict[str, Any] = {"file": str(path), "hits": []}
+        entry: dict[str, Any] = {"file": _safe_arg(raw, "path"), "hits": []}
+        files.append(entry)
+        try:
+            path = _confined(Path(raw))
+        except GuardError as exc:
+            entry["skipped"] = str(exc)
+            unread += 1
+            continue
         if _is_credentials(path):
             entry["skipped"] = "OpenHack credentials file — plaintext by design, contents not read"
         else:
@@ -525,7 +550,6 @@ def scan_config(paths: list[str]) -> dict[str, Any]:
                 entry["skipped"] = str(exc)
                 unread += 1
         total += len(entry["hits"])
-        files.append(entry)
     return {"plaintextKeys": total, "unreadable": unread, "files": files,
             "note": "key paths only — values are never printed",
             "fix": "the hosted OpenHack MCP uses OAuth and needs no key; provider keys belong in the environment or a secrets manager"}
