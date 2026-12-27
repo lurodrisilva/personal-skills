@@ -1474,7 +1474,7 @@ Experimental Go server; stdio by default; HTTP mode has **no built-in auth** (bi
 docker pull grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831  # recommended; bundles k6
 # Homebrew (tap grafana/grafana) always installs the latest version, so it cannot be pinned: use the image.
 k6 x mcp                                                  # bundled subcommand (k6 v2)
-k6 x mcp --transport=http --addr=:8080
+k6 x mcp --transport=http --addr=127.0.0.1:8080
 # register with Claude Code
 claude mcp add --scope=user --transport=stdio k6 -- docker run --rm -i grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831
 ```
@@ -1514,7 +1514,9 @@ Library ID **`/grafana/k6-docs`** (indexes the v2.4.x docs): `query-docs(library
 
 ```bash
 uvx mcp-grafana@2.10.0                                     # env: GRAFANA_URL, GRAFANA_SERVICE_ACCOUNT_TOKEN
-docker run --rm -i -e GRAFANA_URL=http://localhost:3000 -e GRAFANA_SERVICE_ACCOUNT_TOKEN=<token> \
+# keep the token out of process arguments: read it, export it, and pass only its name to docker
+read -rs GRAFANA_SERVICE_ACCOUNT_TOKEN && export GRAFANA_SERVICE_ACCOUNT_TOKEN
+docker run --rm -i -e GRAFANA_URL=http://localhost:3000 -e GRAFANA_SERVICE_ACCOUNT_TOKEN \
   grafana/mcp-grafana:2.10.0@sha256:9386f8f1779b6bdbe25e50b54754348bbea39f1e37894f4e1601c18e2cef983d -t stdio  # image defaults to SSE; -t stdio for stdio clients
 ```
 
