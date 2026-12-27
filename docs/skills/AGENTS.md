@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-12-24 | Updated: 2026-12-24 -->
+<!-- Generated: 2026-12-24 | Updated: 2026-12-27 -->
 
 # skills
 

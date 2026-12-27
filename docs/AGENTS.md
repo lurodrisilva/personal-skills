@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-12-13 | Updated: 2026-12-24 -->
+<!-- Generated: 2026-12-13 | Updated: 2026-12-27 -->
 
 # docs
 
@@ -12,7 +12,7 @@ Installation documentation for the skills in this repository. This is reader-fac
 | File | Description |
 |------|-------------|
 | `README.md` | Installation guide: what a skill install contains; prerequisites; `npx skills add lurodrisilva/personal-skills --full-depth --skill <name> -g -a claude-code -y` (`--full-depth` is required because skills are nested under domain dirs); the three skills whose frontmatter name differs from the directory name; how to install subagents from `.claude/agents/` (the `skills` CLI does not install agents); verification; and the index of per-skill pages |
-| `mcp/README.md` | MCP servers. The seven repo-owned, read-only, stdlib-Python stdio servers (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`, `auth0-envoy-guard`, `openhack-guard`), with code paths, root env vars, tool lists, `claude mcp add` commands and a JSON-RPC smoke test. Plus the third-party servers recorded in the skills (Vercel, Hostinger, 1Password docs, OpenHack, Kapso, Grafana `mcp-k6`, Context7) |
+| `mcp/README.md` | MCP servers. The eight repo-owned, read-only, stdlib-Python stdio servers (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`, `auth0-envoy-guard`, `openhack-guard`, `strix-guard`), with code paths, root env vars, tool lists, `claude mcp add` commands and a JSON-RPC smoke test. Plus the third-party servers recorded in the skills (Vercel, Hostinger, 1Password docs, OpenHack, Kapso, Grafana `mcp-k6`, Context7) |
 
 ## Subdirectories
 | Directory | Purpose |

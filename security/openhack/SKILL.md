@@ -568,3 +568,4 @@ for a deployed app, pentest-operator runs the authorization gate and prepares th
 - `security/1password` — inject provider keys at run time, find plaintext keys
 - `platform-engineering/github-actions` — the workflow around the CI gate
 - `security/kubernetes-security` — hardening the platform a pentest target runs on
+- `security/strix` — the Strix AI pentest agent, another tool for the same authorized work

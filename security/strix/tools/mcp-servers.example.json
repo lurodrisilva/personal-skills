@@ -1,0 +1,8 @@
+[
+  {
+    "name": "internal_docs",
+    "transport": "http",
+    "url": "https://mcp.example.com/mcp",
+    "allowed_tools": ["search_docs", "get_page"]
+  }
+]

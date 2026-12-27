@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-29 | Updated: 2026-11-18 | DEEPINIT: 2026-06-29 -->
+<!-- Generated: 2026-06-29 | Updated: 2026-12-27 | DEEPINIT: 2026-06-29 -->
 
 # security
 
@@ -26,6 +26,7 @@ None at this level — all content lives in subdirectories.
 | `1password/` | 1Password as the secrets manager for local Claude Code / coding-agent sessions — the model never sees a value: `op://` references, `op run` / `op inject`, Environments + mounted `.env`, plugin and MCP wiring, SSH agent + commit signing, service accounts / Connect / Credential Broker; ships value-free `tools/` (a stdlib `op` wrapper, the `1password-guard` MCP server, audit scripts, offline self-test) + a 5-agent team in `../.claude/agents/` (see `1password/AGENTS.md`) |
 | `external-secrets-operator/` | External Secrets Operator + AWS Secrets Manager — secret path, Pod Identity/IRSA, rotation with force-sync + restart, creation/deletion policies, traps (see `external-secrets-operator/AGENTS.md`) |
 | `openhack/` | OpenHack, the local AI security scanner — installer verification, providers and key placement, bounded source scans and the CI gate, findings triage, authorized pentests behind a written-authorization gate, MCP access; ships a read-only guard CLI + the `openhack-guard` MCP server under `tools/` + a 6-agent team in `../.claude/agents/` (see `openhack/AGENTS.md`) |
+| `strix/` | Strix — authorized AI pentests: install, model and keys, scope and budget, results triage, CI gates, hosted platform and MCP; ships read-only `tools/` (guard CLI, `strix-guard` MCP server, doctor, installer check, self-test) + a 6-agent team in `../.claude/agents/` (see `strix/AGENTS.md`) |
 
 ## For AI Agents
 
@@ -70,7 +71,7 @@ None at this level — all content lives in subdirectories.
 ### Internal
 - `../scripts/validate-skills.sh` — validates this tree (its `DOMAIN_DIRS` includes `security/`); CI runs it on every push and PR. **A missing domain dir is itself a validator error**, so this directory must always contain at least one valid skill.
 - `../README.md` — references each skill in the "Security" table; rename → README update required.
-- `../.claude/agents/` — the companion `k8s-*` security subagent team (`k8s-cluster-hardener`, `k8s-rbac-iam-auditor`, `k8s-supplychain-admission`, `k8s-network-zerotrust`, `k8s-runtime-threat`), and the `1password-*` team (`1password-setup-doctor`, `1password-secrets-broker`, `1password-env-migrator`, `1password-ssh-git`, `1password-automation-identity`), and the `openhack-*` team (`openhack-installer`, `openhack-provider-config`, `openhack-scan-operator`, `openhack-findings-triager`, `openhack-pentest-operator`, `openhack-mcp-integrator`).
+- `../.claude/agents/` — the companion `k8s-*` security subagent team (`k8s-cluster-hardener`, `k8s-rbac-iam-auditor`, `k8s-supplychain-admission`, `k8s-network-zerotrust`, `k8s-runtime-threat`), and the `1password-*` team (`1password-setup-doctor`, `1password-secrets-broker`, `1password-env-migrator`, `1password-ssh-git`, `1password-automation-identity`), and the `openhack-*` team (`openhack-installer`, `openhack-provider-config`, `openhack-scan-operator`, `openhack-findings-triager`, `openhack-pentest-operator`, `openhack-mcp-integrator`). The `strix/` skill ships `strix-installer`, `strix-model-config`, `strix-pentest-operator`, `strix-findings-triager`, `strix-ci-gatekeeper` and `strix-cloud-mcp-integrator`.
 - `../operations/kubernetes-operations/` & `../platform-engineering/kubernetes-operator-golang/` — the operate/build counterparts this domain cross-references to keep boundaries sharp.
 
 ## Manual Notes

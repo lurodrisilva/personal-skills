@@ -1,0 +1,25 @@
+{
+  "authorization": {
+    "owner": "<legal owner of the target>",
+    "authorizedBy": "<person who signed the authorization>",
+    "reference": "<contract, ticket or letter id>",
+    "validFrom": "2026-01-01",
+    "validUntil": "2026-01-31",
+    "productionApproved": false
+  },
+  "environment": "staging",
+  "inScopeHosts": ["staging.example.com"],
+  "outOfScopeHosts": ["www.example.com"],
+  "gitHosts": ["git.example.com"],
+  "targets": [
+    { "type": "url", "value": "https://staging.example.com" },
+    { "type": "local", "value": "./app", "committed": true },
+    { "type": "api-spec", "value": "./openapi.yaml", "baseUrls": ["https://staging.example.com"] }
+  ],
+  "scanMode": "standard",
+  "maxBudgetUsd": 20,
+  "rules": {
+    "destructiveAllowed": false,
+    "outOfBandAllowed": false
+  }
+}
