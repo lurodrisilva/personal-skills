@@ -1474,7 +1474,7 @@ Experimental Go server; stdio by default; HTTP mode has **no built-in auth** (bi
 docker pull grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831  # recommended; bundles k6
 # Homebrew (tap grafana/grafana) always installs the latest version, so it cannot be pinned: use the image.
 k6 x mcp                                                  # bundled subcommand (k6 v2)
-k6 x mcp --transport=http --addr=:8080
+k6 x mcp --transport=http --addr=127.0.0.1:8080
 # register with Claude Code
 claude mcp add --scope=user --transport=stdio k6 -- docker run --rm -i grafana/mcp-k6:0.7.2@sha256:52c121a3903843a087c85ce170141be6e73d7986675fc03c66d6592adb788831
 ```
