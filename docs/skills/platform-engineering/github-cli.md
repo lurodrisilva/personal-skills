@@ -32,7 +32,7 @@ Omit `-g` for a project install. See [Install a skill](../../README.md#1-install
 | `github-cli-api-scripting` | `gh api`, REST and GraphQL, `--json`/`--jq`/`--template`, `gh search` |
 | `github-cli-auth-identity` | `gh auth` login methods, token precedence, multi-account |
 | `github-cli-config-extensions` | `gh config`, `GH_*` environment, aliases, extensions, install |
-| `github-cli-dev-workflow` | `gh repo`, `gh pr`, `gh issue`, `gh release`, `gh label` |
+| `github-cli-dev-workflow` | `gh repo`, `gh pr`, `gh issue`, `gh release`, `gh label`, `gh project` |
 | `github-cli-mcp-discovery` | GitHub MCP server and `gh` command discovery |
 
 ```bash

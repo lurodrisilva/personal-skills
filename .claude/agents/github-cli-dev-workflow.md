@@ -14,7 +14,7 @@ description: >-
   the `--json`/`--jq` output path for scripting and on `-R`/`GH_REPO` for repo-context determinism.
   Invoke for "gh pr create", "open a PR from the CLI", "gh pr merge --squash --auto",
   "gh pr checks", "gh issue create / triage", "gh release create --generate-notes", "upload
-  release assets", "gh label clone", "gh ruleset check", "automate PRs/releases with gh". Hands
+  release assets", "gh label clone", "gh ruleset check", "gh project", "bulk create issues", "automate PRs/releases with gh". Hands
   the `gh api`/GraphQL escape hatch + `--json` shaping to `github-cli-api-scripting`, auth/token
   choice to `github-cli-auth-identity`, and the Actions `workflow`/`run`/`secret` surface to
   `github-cli-actions-ci`. Read-only review; every create / merge / edit / delete is a gated,
@@ -37,6 +37,8 @@ determinism; CI-safe release tags."
   --verify-tag --target "$SHA"` — always `--verify-tag` in CI so no tag is silently created.
   Upload/download assets with `--clobber`/`--pattern`.
 - **Labels / rulesets / gists**: `gh label clone`, `gh ruleset check --branch` (CI guard).
+- **Projects v2**: `gh project item-add` / `item-edit --field … --value …` / `item-list --limit …`;
+  batches look up issues by title before creating and read the fields back afterwards.
 - Pass `-R`/`GH_REPO` in every scripted call; read `--json` not the human table.
 
 ## What you do NOT do

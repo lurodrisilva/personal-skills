@@ -35,7 +35,8 @@ description: >-
   porcelain** (`gh repo` create/clone/fork/edit/sync/`set-default`; `gh pr` create
   `--fill`/`--reviewer`/`--base`/`--draft` + merge `--squash`/`--auto`/`--delete-branch`/`--admin`;
   `gh issue`; `gh release create --generate-notes --verify-tag` with `file#label` asset globs;
-  `gh label`; `gh ruleset check`; `gh search repos|issues|prs|code|commits`), the **GitHub
+  `gh label`; `gh ruleset check`; `gh search repos|issues|prs|code|commits`), **Projects v2**
+  (`gh project` item-add/item-edit/item-list, the `project` scope, re-runnable batches), the **GitHub
   Actions surface** (`gh workflow run` `-f`/`-F`/`--json` stdin + `--ref` triggering a
   `workflow_dispatch`; `gh run list/view --exit-status/--log-failed`, `gh run watch
   --exit-status` (cannot use a fine-grained PAT), `rerun --failed`, `download`; `gh secret set`
@@ -59,7 +60,8 @@ description: >-
   command line landing in shell history; an unpinned `gh extension install` of an untrusted repo;
   `gh release create` in CI without `--verify-tag`; assuming `GH_TOKEN` authenticates a GHES host).
   Triggers on phrases — "github cli", "gh cli", "`gh auth`", "`gh auth login`", "`gh pr
-  create`", "`gh pr merge`", "`gh issue`", "`gh release`", "`gh api`", "`gh api graphql`",
+  create`", "`gh pr merge`", "`gh issue`", "`gh project`", "github projects v2",
+  "bulk create issues", "`gh release`", "`gh api`", "`gh api graphql`",
   "`gh run`", "`gh run watch`", "`gh workflow run`", "`gh secret set`", "`gh variable`",
   "`gh cache`", "`gh attestation`", "`gh extension`", "`gh alias`", "`gh config`", "`gh
   search`", "`gh repo set-default`", "`--json` `--jq` `--template`", "`-f` vs `-F` gh api",
@@ -497,6 +499,36 @@ required checks (use sparingly); `--match-head-commit <SHA>` aborts if the head 
 
 ---
 
+## PROJECTS (v2) — `gh project`
+
+Projects belong to a **user or org**, not a repo: address them by number plus `--owner`. The
+token needs the **`project`** scope (`gh auth refresh -s project`; `read:project` is enough to
+read), and the workflow `GITHUB_TOKEN` cannot reach Projects: use a GitHub App token or a PAT.
+
+```bash
+gh project field-list 3 --owner acme --format json          # fields, option names, node ids
+gh project item-add 3 --owner acme --url "$ISSUE_URL" --format json --jq .id
+gh project item-edit 3 --owner acme --url "$ISSUE_URL" --field Status --value Backlog
+gh project item-list 3 --owner acme --limit 1000 --format json \
+  --jq '.items[] | [.content.number, .status, .title] | @tsv'
+```
+
+- **`item-add` is idempotent**: adding the same issue again returns the same item id.
+- **`item-edit` sets one field per call.** The name form above needs no ids; an unknown option
+  exits 1 and lists the valid ones. If the installed `gh` lacks it, use the node-id form
+  (`--id --project-id --field-id --single-select-option-id`).
+- **`item-list` returns 30 items by default.** Pass `--limit` and compare with `totalCount`.
+  JSON keys are the field names in lower case (`"tipo de discussão"`), so quote names with spaces.
+- **Issue-form answers do not fill project fields.** A form dropdown only lands in the issue
+  body; set the matching field with `item-edit`.
+
+**Batch creation that survives a re-run:** look up existing issues by exact title
+(`gh issue list --state all --limit N --json title,url`) → create only the missing ones with
+`--body-file` → `item-add` → `item-edit` only the empty fields → read back with `item-list` and
+fail if a field is still empty. `gh issue create` is *not* idempotent, so a blind retry duplicates.
+
+---
+
 ## GITHUB ACTIONS SURFACE — `workflow` / `run` / `secret` / `variable` / `cache`
 
 ```bash
@@ -679,6 +711,8 @@ and **never prints the token**. See `tools/AGENTS.md` for the hard invariant.
 | Assuming `GH_TOKEN` authenticates a GHES host | plain token is github.com-only | `GH_HOST` + `GH_ENTERPRISE_TOKEN` |
 | `gh run watch` with a fine-grained PAT | FG-PAT can't grant `checks:read` | use `GITHUB_TOKEN` for `run watch` |
 | `-f value=true` expecting a JSON boolean | `-f` is always a string | use `-F value=true` (typed) |
+| `gh project item-list` with no `--limit` | silently stops at 30 items | pass `--limit`, compare with `totalCount` |
+| Blind retry of a `gh issue create` loop | duplicates every issue already created | look up by title first, create only the missing |
 
 ---
 
@@ -694,6 +728,7 @@ and **never prints the token**. See `tools/AGENTS.md` for the hard invariant.
 - [ ] Extensions are pinned (`--pin`) and their source reviewed.
 - [ ] `gh release create` in CI carries `--verify-tag`.
 - [ ] Exit-code handling accounts for 0/1/2/4 (no code 3).
+- [ ] `gh project` batches are re-runnable and read the fields back after writing.
 
 ---
 
@@ -704,7 +739,7 @@ and **never prints the token**. See `tools/AGENTS.md` for the hard invariant.
 | `gh auth` login methods, token precedence (GH_TOKEN/GITHUB_TOKEN/enterprise/keyring), PAT vs GITHUB_TOKEN, `setup-git`, multi-account, GHES | `github-cli-auth-identity` |
 | `gh api` (REST/GraphQL, `-f`/`-F`, pagination/slurp), `--json`/`--jq`/`--template` shaping, `gh search`, repo-context resolution | `github-cli-api-scripting` |
 | `gh config` + `GH_*` env surface, aliases, extensions + supply-chain, completion, install/upgrade, proxy, exit codes | `github-cli-config-extensions` |
-| `gh repo`/`pr`/`issue`/`release`/`label`/`ruleset`/`gist` porcelain automation — PRs, auto-merge, release notes | `github-cli-dev-workflow` |
+| `gh repo`/`pr`/`issue`/`release`/`label`/`ruleset`/`gist`/`project` porcelain automation — PRs, Projects v2 batches, auto-merge, release notes | `github-cli-dev-workflow` |
 | `gh workflow`/`run`/`secret`/`variable`/`cache`/`attestation` + the gh-in-Actions `GH_TOKEN` + `permissions:` pattern | `github-cli-actions-ci` |
 | GitHub MCP Server setup + MCP-vs-`gh` decision, `gh <cmd> --help`/`gh reference` discovery | `github-cli-mcp-discovery` |
 
@@ -718,6 +753,7 @@ and **never prints the token**. See `tools/AGENTS.md` for the hard invariant.
 - Exit codes — `https://cli.github.com/manual/gh_help_exit-codes`
 - Formatting (`--json`/`--jq`/`--template`) — `https://cli.github.com/manual/gh_help_formatting`
 - `gh api` — `https://cli.github.com/manual/gh_api`
+- `gh project` — `https://cli.github.com/manual/gh_project`
 - `gh extension` — `https://cli.github.com/manual/gh_extension`
 - Using `gh` in workflows / `GITHUB_TOKEN` — `https://docs.github.com/en/actions/how-tos/security-for-github-actions/security-guides/use-github_token-in-workflows`
 - Source repo — `https://github.com/cli/cli`
