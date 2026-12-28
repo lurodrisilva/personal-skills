@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-10 | Updated: 2026-07-10 -->
+<!-- Generated: 2026-07-10 | Updated: 2026-12-28 -->
 
 # github-cli
 
@@ -13,7 +13,7 @@ skills, authored as a **distinguished Platform / DevEx Engineer's playbook**. Ow
 (`-R`/`GH_REPO`/`set-default`), the `--json`/`--jq`/`--template` machine-output trio, the
 `gh api` REST + GraphQL escape hatch (`-f` string vs `-F` typed, `--paginate`/`--slurp`), config
 + `GH_*` env, aliases + extensions (supply-chain), the dev-workflow porcelain (`repo`/`pr`/
-`issue`/`release`/`label`/`ruleset`/`search`), the Actions surface (`workflow`/`run`/`secret`/
+`issue`/`release`/`label`/`ruleset`/`search`), Projects v2 (`gh project`), the Actions surface (`workflow`/`run`/`secret`/
 `variable`/`cache`/`attestation` + the gh-in-Actions `GH_TOKEN` + `permissions:` pattern), exit
 codes (0/1/2/4), and the **GitHub MCP Server** (referenced, not bundled). Sits with its CLI
 siblings in `platform-engineering/`: `aws-cli` + `azure-cli` (analogous cloud CLI playbooks) and
