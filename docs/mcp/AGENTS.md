@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-12-24 | Updated: 2026-12-24 -->
+<!-- Generated: 2026-12-24 | Updated: 2026-12-27 -->
 
 # mcp
 
@@ -13,7 +13,7 @@ the skills record.
 ## Key Files
 | File | Description |
 |------|-------------|
-| `README.md` | Sections: Repo-owned servers (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`, `openhack-guard`, `auth0-envoy-guard`, plus a smoke test), Third-party servers, Remove or inspect a server |
+| `README.md` | Sections: Repo-owned servers (`k6-guard`, `cnab444`, `hostinger-guard`, `k3s-guard`, `1password-guard`, `openhack-guard`, `strix-guard`, `auth0-envoy-guard`, plus a smoke test), Third-party servers, Remove or inspect a server |
 
 ## For AI Agents
 

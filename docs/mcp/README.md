@@ -2,7 +2,7 @@
 
 Some skills come with an MCP server, and some recommend a third-party one. This page covers how to install both kinds.
 
-- **Repo-owned servers.** The code lives in this repository under `<domain>/<skill>/tools/`, next to the skill's other tools. All seven are read-only stdio servers written in standard-library Python 3.9+, so there are no dependencies to install. When you install a skill with `npx skills add`, its `tools/` directory comes with it, which means the server is already on disk at `~/.claude/skills/<skill>/tools/`.
+- **Repo-owned servers.** The code lives in this repository under `<domain>/<skill>/tools/`, next to the skill's other tools. All eight are read-only stdio servers written in standard-library Python 3.9+, so there are no dependencies to install. When you install a skill with `npx skills add`, its `tools/` directory comes with it, which means the server is already on disk at `~/.claude/skills/<skill>/tools/`.
 - **Third-party servers.** These are maintained by their vendors and are **not** copied into this repository. Each one is documented below with the official install command, as the skill that uses it records it.
 
 > Registering an MCP server changes your Claude Code configuration. Run these commands yourself in a terminal, or with `!` inside Claude Code.
@@ -17,6 +17,7 @@ Some skills come with an MCP server, and some recommend a third-party one. This 
 | `k3s-guard` | [k3s](../skills/platform-engineering/k3s.md) | [`platform-engineering/k3s/tools/k3s_mcp_server.py`](../../platform-engineering/k3s/tools/k3s_mcp_server.py) | `K3S_GUARD_ROOT` (optional, defaults to the working directory) | `k3s_guard.py` |
 | `1password-guard` | [1password](../skills/security/1password.md) | [`security/1password/tools/op_mcp_server.py`](../../security/1password/tools/op_mcp_server.py) | `OP_GUARD_ROOT` (optional) | `op_guard.py`, the `op` CLI |
 | `openhack-guard` | [openhack](../skills/security/openhack.md) | [`security/openhack/tools/openhack_mcp_server.py`](../../security/openhack/tools/openhack_mcp_server.py) | `OPENHACK_GUARD_ROOT` (optional) | `openhack_guard.py`, the `openhack` CLI |
+| `strix-guard` | [strix](../skills/security/strix.md) | [`security/strix/tools/strix_mcp_server.py`](../../security/strix/tools/strix_mcp_server.py) | `STRIX_GUARD_ROOT` (optional) | `strix_guard.py`, the `strix` CLI |
 | `auth0-envoy-guard` | [auth0-envoy-authZ-authN](../skills/platform-engineering/auth0-envoy-authZ-authN.md) | [`platform-engineering/auth0-envoy-authZ-authN/tools/auth0_envoy_mcp_server.py`](../../platform-engineering/auth0-envoy-authZ-authN/tools/auth0_envoy_mcp_server.py) | `AUTH0_ENVOY_GUARD_ROOT` (optional) | `auth0_envoy_guard.py` (must sit next to the server) |
 
 The root env var confines file arguments to one directory tree. Point it at the project you work in.
@@ -106,6 +107,17 @@ claude mcp add --scope user openhack-guard -- \
 
 The status and scan-history tools need the `openhack` CLI on `PATH`; the tools that read a saved report or an engagement brief work without it. No tool starts a scan or a pentest, and none returns a secret value or the body of a finding's evidence.
 
+### strix-guard (strix)
+
+Tools: `strix_status`, `strix_runs`, `strix_findings`, `strix_gate`, `strix_lint_scope`, `strix_mcp_lint`, `strix_scan_config`.
+
+```bash
+claude mcp add --scope user strix-guard -- \
+  python3 "$HOME/.claude/skills/strix/tools/strix_mcp_server.py"
+```
+
+No tool starts a scan. `strix_findings` returns titles, severities and locations, never evidence or exploit code. `STRIX_GUARD_ROOT` confines path arguments to one directory; when unset, to the current directory and `~/.strix`.
+
 ### auth0-envoy-guard (auth0-envoy-authZ-authN)
 
 Tools: `auth0_envoy_decode_jwt`, `auth0_envoy_openid_config`, `auth0_envoy_probe_endpoint`, `auth0_envoy_lint_policy`.
@@ -128,7 +140,7 @@ printf '%s\n' \
 | K3S_GUARD_ROOT="$PWD" python3 "$HOME/.claude/skills/k3s/tools/k3s_mcp_server.py"
 ```
 
-The skills that ship a `*-selftest.sh` (`k6-selftest.sh`, `cnab444-selftest.sh`, `hostinger-selftest.sh`, `k3s-selftest.sh`, `op-selftest.sh`, `openhack-selftest.sh`, `auth0-envoy-selftest.sh`) also exercise their server.
+The skills that ship a `*-selftest.sh` (`k6-selftest.sh`, `cnab444-selftest.sh`, `hostinger-selftest.sh`, `k3s-selftest.sh`, `op-selftest.sh`, `openhack-selftest.sh`, `strix-selftest.sh`, `auth0-envoy-selftest.sh`) also exercise their server.
 
 ## Third-party servers
 

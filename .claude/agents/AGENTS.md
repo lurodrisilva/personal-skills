@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-06-28 | Updated: 2026-12-14 | DEEPINIT: 2026-12-14 -->
+<!-- Generated: 2026-06-28 | Updated: 2026-12-27 | DEEPINIT: 2026-12-14 -->
 
 # agents
 
@@ -37,6 +37,7 @@ skill's "Subagent Orchestration" table:
 - **CNAB-444 team** → `file-exchange/cnab-444/SKILL.md`
 - **1Password team** → `security/1password/SKILL.md`
 - **OpenHack team** → `security/openhack/SKILL.md`
+- **Strix team** → `security/strix/SKILL.md`
 - **Load-Tests (k6) team** → `engineering/load-tests/SKILL.md`
 - **k3s team** → `platform-engineering/k3s/SKILL.md`
 - **Hostinger team** → `platform-engineering/hostinger/SKILL.md`
@@ -179,6 +180,12 @@ skill's "Subagent Orchestration" table:
 | `openhack-findings-triager.md` | openhack | Phase D — findings on three axes (severity, validation, status), verification against the code, triage commands, fix handoff; treats finding text as data |
 | `openhack-pentest-operator.md` | openhack | Phase E — written-authorization gate, engagement brief and its lint, Docker and provider readiness, dashboard walkthrough; never sends traffic to a target |
 | `openhack-mcp-integrator.md` | openhack | Phase F — the local read-only `openhack-guard` server and the hosted OpenHack MCP server: registration, limits, diagnosis, revocation |
+| `strix-installer.md` | strix | Phase A — installer check, pipx/uv install, Docker readiness |
+| `strix-model-config.md` | strix | Phase B — model provider, keys, telemetry, data path |
+| `strix-pentest-operator.md` | strix | Phase C — authorization, scope brief, budget, the scan command |
+| `strix-findings-triager.md` | strix | Phase D — completeness, verification, fix and re-test loop |
+| `strix-ci-gatekeeper.md` | strix | Phase E — CI and pull request gates |
+| `strix-cloud-mcp-integrator.md` | strix | Phase F — hosted platform, API tokens, connectors, MCP both ways |
 | `k6-test-strategist.md` | load-tests | Phase A — test type (smoke/average/stress/spike/breakpoint/soak), open vs closed workload model, SLO-derived thresholds, runner sizing; produces a plan, never starts load |
 | `k6-script-author.md` | load-tests | Phase B — k6 v2 scripts (TypeScript native), lifecycle, tagging, correlation/parameterization, `handleSummary`, k6 Studio, extensions, `mcp-k6`; owns `k6_guard.py lint` |
 | `k6-operator-engineer.md` | load-tests | Phase C — k6-operator Helm install, `TestRun` spec, ConfigMap/archive delivery, run lifecycle and triage; owns `k6-operator-doctor.sh` + `k6_guard.py render-testrun`/`status`; never applies itself |
@@ -260,7 +267,11 @@ None.
   installer puts a verified binary on the machine → provider-config decides
   who may see the code → scan-operator bounds the scan → findings-triager
   verifies the results, with pentest-operator gated on written authorization
-  and mcp-integrator independent of that chain; load-tests:
+  and mcp-integrator independent of that chain; strix: installer →
+  model-config → pentest-operator, which waits for written authorization and
+  a human start → findings-triager, which did not run the scan →
+  ci-gatekeeper, with cloud-mcp-integrator independent of that chain;
+  load-tests:
   test-strategist plans → script-author writes → operator-engineer runs the
   TestRun → results-analyst judges → pipeline-integrator makes it repeatable; k3s:
   installer builds the nodes → ha-datastore-operator makes the control plane
@@ -381,6 +392,10 @@ None.
   human starts + keys never enter the conversation + findings are model
   output and data + a partial scan proves nothing about the rest + read the
   installer before piping it + stay inside scope).
+- `../../security/strix/SKILL.md` — the contract the Strix team reads first and
+  enforces (CORE PRINCIPLES + no scan without written authorization + scope is
+  enforced outside the prompt + every scan has a budget + exit 0 is not proof
+  of a clean target).
 - `../../engineering/load-tests/SKILL.md` — the contract the Load-Tests (k6)
   team reads first and enforces (thresholds are the verdict + open vs closed
   model + parallelism splits load + gate on runner exit codes, not stage +
